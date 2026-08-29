@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#EDF0EC">
+<title>เงินของฉัน</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%232F6B4F'/><text y='70' x='50' text-anchor='middle' font-size='58'>🌿</text></svg>">
+<style>
+:root{
+  --ink:#14231C; --ink70:#41544A; --muted:#7C8C83;
+  --paper:#EDF0EC; --card:#fff; --line:#DCE3DC;
+  --green:#2F6B4F; --greenSoft:#E3EEE7;
+  --red:#B23A48; --amber:#D99B1E; --amberSoft:#FBF0D9;
+  --blue:#3C6E8F; --blueSoft:#E4EDF3; --plum:#8A6BB5;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:var(--paper); color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Helvetica Neue",sans-serif;
+  font-size:15px; line-height:1.5;
+  padding-bottom:env(safe-area-inset-bottom);
+  overscroll-behavior-y:none;
+}
+.num{font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+#wrap{max-width:480px;margin:0 auto;padding:0 18px 130px;padding-top:env(safe-area-inset-top)}
+button{font-family:inherit;font-size:inherit;border:none;background:none;padding:0;color:inherit;cursor:pointer}
+input,select,textarea{font-family:inherit;font-size:15px;width:100%;padding:11px 13px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--ink);outline:none;-webkit-appearance:none;appearance:none}
+input[type=date]{min-height:43px}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237C8C83' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;background-size:16px;padding-right:32px}
+textarea{resize:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+.card.dark{background:var(--ink);border:none;color:#fff}
+.h{font-weight:600;font-size:15px;margin-bottom:10px}
+.sub{font-size:12px;color:var(--muted)}
+.row{display:flex;align-items:center;gap:10px}
+.between{display:flex;align-items:center;justify-content:space-between}
+.grow{flex:1;min-width:0}
+.trunc{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar{width:100%;border-radius:99px;background:#EEF1EE;overflow:hidden}
+.bar>i{display:block;height:100%;border-radius:99px;transition:width .5s cubic-bezier(.2,.8,.2,1)}
+.pill{padding:7px 13px;border-radius:99px;font-size:13px;background:#fff;border:1px solid var(--line);color:var(--ink70);white-space:nowrap}
+.pill.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tabs{display:flex;gap:8px;margin-bottom:14px}
+.tabs button{flex:1;padding:9px 4px;border-radius:12px;font-size:12.5px;background:#fff;border:1px solid var(--line);color:var(--ink70)}
+.tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.scroll{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:8px;-webkit-overflow-scrolling:touch}
+.scroll::-webkit-scrollbar{display:none}
+.chk{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:12px;background:#F7F9F7;border:1px solid var(--line);margin-bottom:8px;transition:background .2s}
+.chk.on{background:var(--greenSoft);border-color:#C9E0D2}
+.box{width:22px;height:22px;border-radius:7px;border:1.5px solid var(--line);background:#fff;flex:none;display:flex;align-items:center;justify-content:center;font-size:13px;color:#fff}
+.chk.on .box{background:var(--green);border-color:var(--green)}
+.btn{display:block;width:100%;padding:13px;border-radius:12px;background:var(--green);color:#fff;font-weight:500;text-align:center}
+.btn:active{transform:scale(.985)}
+.btn.sm{padding:9px 15px;font-size:13.5px;width:auto;display:inline-block}
+.btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.btn.red{background:var(--red)}
+.btn[disabled]{opacity:.4}
+#nav{position:fixed;left:0;right:0;bottom:0;z-index:40;background:rgba(237,240,236,.95);backdrop-filter:blur(12px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+#nav .in{max-width:480px;margin:0 auto;display:flex;padding:7px 6px 9px}
+#nav button{flex:1;text-align:center;color:var(--muted);font-size:10px;line-height:1.4}
+#nav button.on{color:var(--green);font-weight:600}
+#nav .ic{font-size:19px;display:block;filter:grayscale(1) opacity(.55)}
+#nav button.on .ic{filter:none}
+#fab{position:fixed;z-index:41;right:calc(50% - 240px + 18px);bottom:calc(84px + env(safe-area-inset-bottom));width:58px;height:58px;border-radius:99px;background:var(--green);color:#fff;font-size:30px;line-height:56px;text-align:center;box-shadow:0 8px 22px rgba(47,107,79,.35)}
+@media(max-width:515px){#fab{right:18px}}
+#fab:active{transform:scale(.94)}
+#sheet{position:fixed;inset:0;z-index:60;background:rgba(20,35,28,.45);display:flex;align-items:flex-end;justify-content:center}
+#sheet .panel{width:100%;max-width:480px;background:var(--paper);border-radius:22px 22px 0 0;max-height:92vh;display:flex;flex-direction:column;animation:up .25s cubic-bezier(.2,.8,.2,1)}
+@keyframes up{from{transform:translateY(26px);opacity:.5}to{transform:translateY(0);opacity:1}}
+#sheet .top{display:flex;justify-content:space-between;align-items:center;padding:15px 18px;border-bottom:1px solid var(--line);font-weight:600}
+#sheet .body{overflow-y:auto;padding:16px 18px calc(20px + env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch}
+.x{width:30px;height:30px;border-radius:99px;background:#fff;border:1px solid var(--line);font-size:15px;color:var(--ink70)}
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.keys button{padding:15px 0;border-radius:12px;background:#fff;border:1px solid var(--line);font-size:19px;font-weight:600}
+.keys button:active{background:#F0F3F0}
+.cats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.cats button{padding:10px 2px;border-radius:12px;background:#fff;border:1px solid var(--line);font-size:10px;line-height:1.25;color:var(--ink70)}
+.cats button b{display:block;font-size:19px;font-weight:400;margin-bottom:3px}
+.cats button.on{background:var(--greenSoft);border-color:var(--green);color:var(--green)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.g2 .card{margin:0}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:110px;z-index:80;background:var(--ink);color:#fff;padding:9px 17px;border-radius:99px;font-size:13.5px;opacity:0;transition:opacity .2s;pointer-events:none}
+#toast.on{opacity:1}
+.lbl{font-size:12.5px;color:var(--muted);margin-bottom:6px}
+.warn{background:var(--amberSoft);border:1px solid #EDDCB4;color:#8A6210;border-radius:14px;padding:14px;font-size:12.5px;line-height:1.7;margin-bottom:14px}
+.tipline{display:flex;gap:8px;font-size:13.5px;line-height:1.7;color:var(--ink70);margin-bottom:8px}
+.tag{font-size:10.5px;padding:3px 8px;border-radius:99px;background:#F2F4F2;color:var(--muted)}
+.tag.free{background:var(--greenSoft);color:var(--green)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="wrap"></div>
+<div id="fab">+</div>
+<div id="nav"><div class="in"></div></div>
+<div id="toast"></div>
+<script>
+"use strict";
+/* ══════════ DATA ══════════ */
+var CATS_OUT=[
+{id:"food",n:"อาหาร/เครื่องดื่ม",e:"🍜",b:"need",c:"#C4703F"},
+{id:"travel",n:"เดินทาง/น้ำมัน",e:"🛵",b:"need",c:"#3C6E8F"},
+{id:"home",n:"บ้าน/น้ำ/ไฟ/เน็ต",e:"🏠",b:"need",c:"#6B7F8F"},
+{id:"health",n:"สุขภาพ/ออกกำลัง",e:"💪",b:"need",c:"#4E8C6A"},
+{id:"beauty",n:"ความงาม/สกินแคร์",e:"🧴",b:"want",c:"#B2557A"},
+{id:"shop",n:"ช้อปปิ้ง",e:"🛍️",b:"want",c:"#C46B8E"},
+{id:"fun",n:"บันเทิง/สังสรรค์",e:"🎬",b:"want",c:"#8A6BB5"},
+{id:"learn",n:"เรียนรู้/พัฒนาตัวเอง",e:"📚",b:"want",c:"#2F6B4F"},
+{id:"family",n:"ครอบครัว",e:"👨‍👩‍👧",b:"need",c:"#C0873F"},
+{id:"pet",n:"น้องแมว",e:"🐱",b:"need",c:"#9A8C6B"},
+{id:"biz",n:"ร้าน/ธุรกิจ",e:"🍵",b:"want",c:"#3F8C5A"},
+{id:"save",n:"ออม/ลงทุน",e:"🌱",b:"save",c:"#2F6B4F"},
+{id:"other",n:"อื่นๆ",e:"✳️",b:"want",c:"#7C8C83"}];
+var CATS_IN=[
+{id:"salary",n:"เงินเดือน",e:"💼",c:"#2F6B4F"},
+{id:"sale",n:"ขายของ/ร้าน",e:"🍵",c:"#3F8C5A"},
+{id:"bonus",n:"โบนัส/OT",e:"🎁",c:"#D99B1E"},
+{id:"invest",n:"ดอกเบี้ย/ปันผล",e:"📈",c:"#3C6E8F"},
+{id:"etc",n:"อื่นๆ",e:"✳️",c:"#7C8C83"}];
+var WALLETS=["เงินสด","ธนาคาร","บัตรเครดิต","พร้อมเพย์"];
+function catOf(t,id){var a=(t==="in"?CATS_IN:CATS_OUT);for(var i=0;i<a.length;i++)if(a[i].id===id)return a[i];return{n:"อื่นๆ",e:"✳️",c:"#7C8C83",b:"want"};}
+
+var TIP_CATS=[
+{id:"skin",n:"ผิวหน้า/ผิวกาย",e:"🧴",c:"#B2557A"},
+{id:"hair",n:"ผม",e:"💇‍♀️",c:"#8A6BB5"},
+{id:"body",n:"น้ำหนัก/ร่างกาย",e:"🏃‍♀️",c:"#2F6B4F"},
+{id:"clean",n:"บ้านสะอาด",e:"🧽",c:"#3C6E8F"},
+{id:"sleep",n:"การนอน",e:"😴",c:"#5B6BA8"},
+{id:"habit",n:"วินัย/นิสัย",e:"🎯",c:"#D99B1E"},
+{id:"money",n:"เงิน",e:"💰",c:"#3F8C5A"},
+{id:"mind",n:"ใจ/สมาธิ",e:"🧠",c:"#C4703F"}];
+
+var TIPS=[
+{id:"s1",cat:"skin",t:"กันแดดคือของชิ้นเดียวที่คุ้มที่สุด",cost:"~฿250 ใช้ 2–3 เดือน",b:["ถ้าเลือกซื้อได้อย่างเดียว ให้เลือกกันแดด SPF 30+ PA+++ มันกันจุดด่างดำและริ้วรอยได้มากกว่าเซรั่มราคาหลักพัน","ปริมาณที่ต้องใช้จริงคือ ¼ ช้อนชาสำหรับหน้า หรือรีดยาวสองข้อนิ้วชี้ ส่วนใหญ่ทาน้อยเกินไปเลยไม่ได้ผลตามที่เขียนบนขวด","อยู่กลางแจ้งให้ทาซ้ำทุก 2–3 ชั่วโมง อยู่ในออฟฟิศไม่มีแดดเข้า ทาเช้าครั้งเดียวพอ","แดดไทยแรงตลอดปี ทาทุกวันแม้ฟ้าครึ้ม เพราะเมฆกันรังสี UVA ได้น้อยมาก"]},
+{id:"s2",cat:"skin",t:"รูทีน 3 ขั้นที่พอแล้วจริงๆ",cost:"ฟรี",b:["เช้า: ล้างหน้า → มอยส์เจอไรเซอร์ → กันแดด","กลางคืน: ล้างหน้า → มอยส์เจอไรเซอร์","เท่านี้ได้ผลกว่ารูทีน 10 ขั้นที่ทำได้ 3 วันแล้วเลิก ความสม่ำเสมอชนะจำนวนขั้นตอนเสมอ","จะเพิ่มตัวใหม่ให้เพิ่มทีละตัว เว้น 2 สัปดาห์ ถ้าแพ้จะได้รู้ว่าตัวไหน"]},
+{id:"s3",cat:"skin",t:"วาสลีนหลอดละ 60 บาท ใช้ได้ 5 อย่าง",cost:"~฿60",b:["ทาริมฝีปากก่อนนอน แก้ปากแห้งลอกได้ดีกว่าลิปบาล์มแพงๆ","ส้นเท้าแตก: ทาหนาๆ ก่อนนอนแล้วใส่ถุงเท้าทับ 3 คืนเห็นผล","รอบดวงตาแห้ง ใช้แทนอายครีมได้","ทาบางๆ ปิดท้ายรูทีนคืนที่ผิวแห้งมาก ช่วยล็อกความชุ่มชื้น","ทาขอบผมก่อนย้อมผม กันสีเลอะหน้าผาก","ข้อควรระวัง: ถ้าผิวมันหรือเป็นสิวง่าย อย่าทาทั้งหน้า"]},
+{id:"s4",cat:"skin",t:"ตัวยาที่มีงานวิจัยรองรับและราคาไม่แพง",cost:"฿150–400",b:["ไนอาซินาไมด์ 4–5% ช่วยเรื่องความมัน รูขุมขน รอยแดง รอยดำ อ่อนโยน ใช้ได้เกือบทุกสภาพผิว","อะเซลาอิกแอซิด สำหรับสิวและรอยดำ ใช้ได้แม้ตอนตั้งครรภ์","เรตินอล สำหรับริ้วรอยและสิว เริ่มจากความเข้มข้นต่ำสุด สัปดาห์ละ 2 คืน แล้วค่อยเพิ่ม ใช้แล้วต้องกันแดดเคร่งครัด","แบรนด์ไทยและเกาหลีราคาหลักร้อยมีสารตัวเดียวกับแบรนด์หลักพัน ดูที่ฉลากส่วนผสม ไม่ใช่ที่ราคา"]},
+{id:"s5",cat:"skin",t:"สิ่งที่ทำให้ผิวแย่ลงโดยไม่รู้ตัว",cost:"ฟรี",b:["สครับหรือขัดหน้าทุกวัน ทำให้เกราะผิวพัง หน้าแห้งแล้วยิ่งผลิตน้ำมันมากขึ้น สัปดาห์ละครั้งพอ","ล้างหน้าด้วยน้ำร้อนจัด ดึงน้ำมันธรรมชาติออกหมด ใช้น้ำอุณหภูมิห้อง","บีบสิวเอง ทิ้งรอยดำไว้ 3–6 เดือน แลกกับความสะใจ 3 วินาที","ปลอกหมอนไม่เปลี่ยน ควรเปลี่ยนสัปดาห์ละครั้งเป็นอย่างน้อย","เอามือเท้าคางระหว่างทำงาน ลองสังเกตตัวเองสักวันจะตกใจ"]},
+{id:"s6",cat:"skin",t:"ทาโลชั่นตอนผิวหมาด",cost:"ฟรี",b:["หลังอาบน้ำ ซับตัวพอหมาดๆ แล้วทาโลชั่นภายใน 3 นาที ตอนผิวยังชื้นอยู่","ความชุ่มชื้นจะถูกล็อกไว้ ได้ผลกว่าทาตอนผิวแห้งสนิทมาก โลชั่นขวดเดิมแต่ผลต่างชัดเจน"]},
+{id:"s7",cat:"skin",t:"ตาบวมตอนเช้า แก้ด้วยของที่มีในบ้าน",cost:"ฟรี",b:["แช่ช้อนโลหะ 2 คันในช่องแช่แข็งข้ามคืน ตื่นมาประคบใต้ตา 1–2 นาที","หรือใช้ถุงชาที่ชงแล้วแช่เย็น คาเฟอีนช่วยหดหลอดเลือดชั่วคราว","ต้นเหตุจริงมักคือนอนน้อยกับกินเค็มตอนเย็น แก้ที่ต้นทางได้ผลถาวรกว่า"]},
+{id:"h1",cat:"hair",t:"สระให้ถูกที่ นวดให้ถูกที่",cost:"ฟรี",b:["แชมพูใช้กับหนังศีรษะเท่านั้น ขยี้ด้วยปลายนิ้วไม่ใช่เล็บ ฟองที่ไหลลงมาระหว่างล้างก็พอสำหรับความยาวผมแล้ว","ครีมนวดใช้เฉพาะช่วงกลางถึงปลายผม ถ้าลงหนังศีรษะจะมันเร็วและผมลีบ","ล้างครีมนวดด้วยน้ำเย็นตอนท้าย ช่วยปิดเกล็ดผมให้เงา"]},
+{id:"h2",cat:"hair",t:"ซับผมด้วยเสื้อยืดเก่า",cost:"ฟรี",b:["ผ้าขนหนูมีขนหยาบ ทำให้ผมชี้ฟูและขาดง่าย เสื้อยืดคอตตอนเก่าซับน้ำได้ดีและอ่อนโยนกว่ามาก","ซับด้วยการกดๆ ไม่ใช่ถู อย่าขยี้ผมตอนเปียก ผมเปียกเปราะกว่าผมแห้งหลายเท่า"]},
+{id:"h3",cat:"hair",t:"หมักน้ำมันก่อนสระ",cost:"~฿80",b:["ทาน้ำมันมะพร้าวที่ช่วงกลางถึงปลายผม ทิ้งไว้ 30 นาทีถึง 1 ชั่วโมงก่อนสระ","น้ำมันมะพร้าวเป็นหนึ่งในน้ำมันไม่กี่ชนิดที่ซึมเข้าเส้นผมได้จริง ช่วยลดการสูญเสียโปรตีนระหว่างสระ","ทำสัปดาห์ละครั้งพอ ถ้าผมมันง่ายให้จำกัดที่ปลายผมอย่างเดียว"]},
+{id:"h4",cat:"hair",t:"ปลอกหมอนผ้าลื่น คุ้มเกินราคา",cost:"฿100–250",b:["ผ้าซาตินหรือผ้าไหมเทียมลดแรงเสียดทานตอนนอน ผมพันกันน้อยลง ตื่นมาจัดทรงง่ายขึ้น","ผลพลอยได้คือลดรอยกดบนหน้าตอนเช้า","ไม่ต้องซื้อผ้าไหมแท้ ผ้าซาตินโพลีเอสเตอร์ให้ผลใกล้เคียงในราคาหนึ่งในสิบ"]},
+{id:"h5",cat:"hair",t:"หวีผมเปียกจากปลายขึ้นบน",cost:"ฟรี",b:["ใช้หวีซี่ห่างเท่านั้น เริ่มสางจากปลายผมขึ้นมาทีละช่วง ไม่ใช่หวีจากโคนลงปลายรวดเดียว","วิธีนี้ลดผมขาดได้ชัดเจน ลองสังเกตปริมาณผมที่ติดหวีดู"]},
+{id:"b1",cat:"body",t:"ชั่งน้ำหนักยังไงไม่ให้เสียกำลังใจ",cost:"ฟรี",b:["น้ำหนักขึ้นลงวันละ 1–2 กิโลได้จากน้ำ เกลือ และอาหารในท้อง ไม่ใช่ไขมัน","ชั่งสัปดาห์ละครั้ง เวลาเดียวกัน เช่น เช้าวันเสาร์หลังเข้าห้องน้ำ ก่อนกินอะไร","ดูแนวโน้ม 4 สัปดาห์ ไม่ใช่ตัวเลขวันเดียว แท็บร่างกายในแอปนี้คำนวณให้แล้ว","วัดรอบเอวควบคู่ไปด้วย บางช่วงน้ำหนักนิ่งแต่รอบเอวลดเพราะกล้ามเนื้อเพิ่ม"]},
+{id:"b2",cat:"body",t:"รอบเอวบอกได้มากกว่าน้ำหนัก",cost:"~฿30",b:["วัดที่ระดับสะดือ ยืนตรง หายใจออกปกติ ไม่แขม่ว","เกณฑ์อ้างอิงสำหรับผู้หญิงเอเชียคือไม่เกิน 80 ซม. ผู้ชายไม่เกิน 90 ซม.","ไขมันรอบเอวสัมพันธ์กับความเสี่ยงสุขภาพมากกว่าตัวเลขบนตาชั่ง"]},
+{id:"b3",cat:"body",t:"โปรตีนกับผักก่อน แล้วค่อยกินอย่างอื่น",cost:"ฟรี",b:["เริ่มมื้อด้วยผักและโปรตีนก่อน แล้วค่อยกินข้าวหรือแป้ง อิ่มเร็วขึ้นโดยไม่ต้องนับอะไรเลย","แหล่งโปรตีนราคาถูกในไทย: ไข่ เต้าหู้ ปลากระป๋อง อกไก่ ถั่ว นมถั่วเหลืองไม่หวาน","ไม่ต้องอดหรือตัดอาหารที่ชอบ การจัดลำดับการกินได้ผลยั่งยืนกว่าการห้ามตัวเอง"]},
+{id:"b4",cat:"body",t:"เดินคือการออกกำลังที่ถูกที่สุด",cost:"ฟรี",b:["เดินวันละ 7,000–8,000 ก้าวให้ประโยชน์ต่อสุขภาพเกือบเท่า 10,000 ก้าว อย่าติดกับตัวเลขกลมๆ","แทรกเข้าไปในวันธรรมดา: จอดรถไกลขึ้น ขึ้นบันไดแทนลิฟต์ เดินคุยโทรศัพท์","โทรศัพท์นับก้าวให้อยู่แล้ว ไม่ต้องซื้อนาฬิกา"]},
+{id:"b5",cat:"body",t:"กฎ 10% สำหรับคนวิ่ง",cost:"ฟรี",b:["เพิ่มระยะทางรวมต่อสัปดาห์ไม่เกิน 10% จากสัปดาห์ก่อน ป้องกันอาการบาดเจ็บที่เกิดจากเร่งเกินไป","อยากลดช่วงเดินลง ให้เพิ่มเวลาวิ่งต่อรอบทีละนิด เช่น จากวิ่ง 3 เดิน 1 เป็นวิ่ง 4 เดิน 1 ไม่ใช่เลิกเดินทันที","วิ่งในไทยให้เลี่ยงช่วง 10.00–16.00 น. เช้าตรู่หรือหลังพระอาทิตย์ตกร่างกายทำงานได้ดีกว่ามาก","ดื่มน้ำก่อนวิ่ง 30 นาที ประมาณ 300–500 มล. และเติมเกลือแร่ถ้าวิ่งเกินหนึ่งชั่วโมงในอากาศร้อน"]},
+{id:"b6",cat:"body",t:"ดื่มน้ำเท่าไหร่ถึงพอ",cost:"ฟรี",b:["สูตรคร่าวๆ คือ 30–35 มล. ต่อน้ำหนักตัว 1 กิโลกรัม เช่น 55 กก. ก็ราว 1.7–1.9 ลิตรต่อวัน","อากาศร้อนหรือวันที่ออกกำลังกายต้องเพิ่มขึ้นอีก","ตัวชี้วัดที่ง่ายที่สุดคือสีปัสสาวะ ควรเป็นสีเหลืองอ่อนใส ถ้าเข้มแปลว่าดื่มไม่พอ","วางขวดน้ำไว้ในสายตาตลอดเวลา เห็นแล้วจะดื่มเอง"]},
+{id:"b7",cat:"body",t:"ยืดเหยียด 5 ท่าสำหรับคนนั่งทำงานนาน",cost:"ฟรี",b:["ยืดคอด้านข้าง เอียงหูเข้าหาไหล่ ค้าง 30 วินาทีต่อข้าง","หมุนไหล่ไปข้างหลัง 10 ครั้ง คลายบ่าที่ห่อไปข้างหน้าจากการใช้คอม","ยืดอก ประสานมือไว้ข้างหลังแล้วยกขึ้น ค้าง 30 วินาที","ยืดสะโพกด้านหน้า ก้าวขาหนึ่งไปข้างหน้าย่อลง ค้างข้างละ 30 วินาที คนนั่งนานตึงตรงนี้มากที่สุด","ยืดน่องและเอ็นร้อยหวาย ยันกำแพงขาหลังตึง ค้าง 30 วินาที สำคัญมากสำหรับคนวิ่ง","ตั้งเตือนทุก 90 นาที ลุกทำ 3 นาที ดีกว่ายืดหนักครั้งเดียวตอนเย็น"]},
+{id:"c1",cat:"clean",t:"รีเซ็ตบ้าน 15 นาทีก่อนนอน",cost:"ฟรี",b:["ตั้งนาฬิกา 15 นาที เก็บของทุกอย่างกลับที่เดิม ล้างจานให้ซิงก์ว่าง เช็ดเคาน์เตอร์","ตื่นมาเจอบ้านเรียบร้อยส่งผลต่ออารมณ์ทั้งวันมากกว่าที่คิด","หัวใจคือหยุดเมื่อครบเวลา ไม่ต้องทำให้เสร็จสมบูรณ์ ทำทุกวันสำคัญกว่าทำให้ดีเลิศวันเดียว"]},
+{id:"c2",cat:"clean",t:"สูตรน้ำยาอเนกประสงค์ ขวดละไม่ถึง 20 บาท",cost:"~฿20",b:["น้ำส้มสายชู 1 ส่วน + น้ำเปล่า 1 ส่วน + น้ำยาล้างจาน 1 หยด ใส่ขวดสเปรย์","ใช้ได้กับกระเบื้อง เคาน์เตอร์สแตนเลส กระจก ฝาชักโครก","ห้ามใช้กับหินอ่อน หินแกรนิต หินธรรมชาติ และพื้นไม้เคลือบ กรดจะกัดผิวหน้า","ห้ามใช้เช็ดหน้าจอทุกชนิด","กลิ่นจะหายเองใน 10 นาที ถ้าไม่ชอบให้แช่เปลือกส้มหรือมะนาวในน้ำส้มสายชูไว้ 1 สัปดาห์ก่อนผสม"]},
+{id:"c3",cat:"clean",t:"อย่าผสมน้ำยาทำความสะอาดเด็ดขาด",cost:"สำคัญที่สุดในหน้านี้",b:["น้ำส้มสายชู + น้ำยาฟอกขาว จะเกิดก๊าซคลอรีน อันตรายถึงชีวิต","แอมโมเนีย (น้ำยาเช็ดกระจกบางยี่ห้อ) + น้ำยาฟอกขาว เกิดก๊าซพิษเช่นกัน","น้ำยาล้างห้องน้ำที่มีกรด + น้ำยาฟอกขาว ก็ห้ามเหมือนกัน","หลักง่ายๆ คือใช้ทีละอย่าง ล้างออกให้หมดก่อนเปลี่ยนตัว และเปิดระบายอากาศเสมอ"]},
+{id:"c4",cat:"clean",t:"เบกกิ้งโซดา แก้คราบที่ขัดไม่ออก",cost:"~฿30",b:["ผสมเบกกิ้งโซดากับน้ำนิดหน่อยให้เป็นครีมข้น ใช้ขัดอ่างล้างจาน เตาแก๊ส ก้นหม้อไหม้","หม้อไหม้ติดก้น: ใส่น้ำท่วมรอยไหม้ โรยเบกกิ้งโซดา 2 ช้อนโต๊ะ ต้มเดือด 10 นาที ทิ้งไว้ให้เย็นแล้วขูดออกง่ายๆ","ดับกลิ่นตู้เย็น: เปิดถ้วยเบกกิ้งโซดาวางไว้ในตู้ เปลี่ยนทุก 2–3 เดือน","ห้ามใช้ขัดพื้นผิวเงาหรือกระจก จะเป็นรอยขนแมว"]},
+{id:"c5",cat:"clean",t:"ล้างไมโครเวฟโดยไม่ต้องขัด",cost:"ฟรี",b:["ใส่น้ำ 1 ถ้วยกับมะนาวฝานหรือน้ำส้มสายชู 2 ช้อนโต๊ะ","อุ่นไฟแรง 3–5 นาทีจนเดือดมีไอเกาะผนัง ทิ้งไว้อีก 5 นาทีโดยไม่เปิดฝา","ไอน้ำจะทำให้คราบอ่อนตัว เช็ดออกด้วยผ้าชุบน้ำหมาดๆ ครั้งเดียวจบ"]},
+{id:"c6",cat:"clean",t:"ล้างเครื่องซักผ้าเดือนละครั้ง",cost:"~฿20",b:["เครื่องซักผ้าที่ไม่เคยล้างจะมีคราบสบู่และเชื้อรา ทำให้ผ้าที่ซักแล้วมีกลิ่นอับ","เทน้ำส้มสายชู 2 ถ้วยลงถัง ตั้งโปรแกรมน้ำร้อนที่สุดโดยไม่ใส่ผ้า","ถอดช่องใส่ผงซักฟอกออกมาแช่น้ำอุ่น ขัดด้วยแปรงสีฟันเก่า","เครื่องฝาหน้าต้องเช็ดยางขอบประตูทุกครั้ง และเปิดฝาทิ้งไว้ให้แห้งหลังซักเสร็จ"]},
+{id:"c7",cat:"clean",t:"ผ้าไมโครไฟเบอร์กับน้ำเปล่า เช็ดกระจกใสไม่มีคราบ",cost:"฿50 ใช้ได้เป็นปี",b:["ใช้สองผืน ผืนแรกชุบน้ำบิดหมาดเช็ดคราบ ผืนที่สองแห้งสนิทเช็ดตาม","ไม่ต้องใช้น้ำยาเช็ดกระจกเลยก็ใสได้ เพราะคราบที่เห็นส่วนใหญ่มาจากน้ำยาที่ตกค้าง","เช็ดตอนไม่มีแดดส่อง ถ้าแดดร้อนน้ำจะแห้งเร็วเกินไปแล้วเป็นคราบ"]},
+{id:"c8",cat:"clean",t:"แบ่งบ้านเป็นโซน วันละโซน",cost:"ฟรี",b:["แทนที่จะทำความสะอาดใหญ่วันเสาร์ทั้งวัน ให้แบ่งเป็นโซนละวัน วันละ 20 นาที","ตัวอย่าง: จันทร์ห้องน้ำ อังคารครัว พุธห้องนอน พฤหัสห้องนั่งเล่น ศุกร์ซักผ้า","เสาร์อาทิตย์เหลือไว้พักจริงๆ วิธีนี้ทำให้บ้านสะอาดตลอดโดยไม่มีวันไหนเหนื่อยมาก","แท็บบ้านในแอปนี้มีเช็กลิสต์รายวัน รายสัปดาห์ รายเดือนแยกไว้ให้แล้ว"]},
+{id:"c9",cat:"clean",t:"คราบตะกรันในกาต้มน้ำและหัวฝักบัว",cost:"~฿15",b:["กาต้มน้ำ: เทน้ำส้มสายชูกับน้ำอย่างละครึ่ง ต้มให้เดือด ทิ้งไว้ 1 ชั่วโมง เทออกแล้วต้มน้ำเปล่าล้าง 2 รอบ","หัวฝักบัว: ใส่น้ำส้มสายชูในถุงพลาสติก มัดหุ้มหัวฝักบัวทิ้งไว้ข้ามคืน แล้วเปิดน้ำไล่","ทำทุก 2–3 เดือน น้ำจะแรงขึ้นชัดเจน"]},
+{id:"z1",cat:"sleep",t:"เวลาตื่นสำคัญกว่าเวลานอน",cost:"ฟรี",b:["ตื่นเวลาเดิมทุกวันรวมทั้งวันหยุด นาฬิกาชีวภาพจะปรับให้ง่วงเป็นเวลาเอง","การนอนชดเชยวันเสาร์อาทิตย์ทำให้คืนวันอาทิตย์นอนไม่หลับ แล้ววนกลับไปเหนื่อยวันจันทร์อีก","ถ้าอยากชดเชยจริงๆ ให้ตื่นสายได้ไม่เกิน 1 ชั่วโมงจากปกติ"]},
+{id:"z2",cat:"sleep",t:"คาเฟอีนอยู่ในตัวนานกว่าที่คิด",cost:"ฟรี",b:["คาเฟอีนมีครึ่งชีวิตประมาณ 5–6 ชั่วโมง แปลว่ากาแฟบ่ายสามยังเหลือครึ่งหนึ่งอยู่ในตัวตอนสามทุ่ม","ถ้านอนสี่ทุ่ม ควรหยุดคาเฟอีนตั้งแต่บ่ายสองเป็นอย่างช้า","มัทฉะและชาก็มีคาเฟอีน ชาเขียวเข้มๆ หนึ่งแก้วมีพอๆ กับกาแฟครึ่งแก้ว","หลายคนหลับได้แม้ดื่มกาแฟเย็น แต่คุณภาพการนอนลึกลดลงโดยไม่รู้ตัว"]},
+{id:"z3",cat:"sleep",t:"แสงแดดตอนเช้า 10 นาที",cost:"ฟรี",b:["ออกไปโดนแสงธรรมชาติภายใน 1 ชั่วโมงหลังตื่น ไม่ต้องแดดจ้า แค่สว่างพอ","แสงเช้าตั้งนาฬิกาชีวภาพให้ร่างกายรู้ว่าอีก 14–16 ชั่วโมงต้องง่วง","เป็นวิธีแก้นอนไม่หลับที่ได้ผลดีและไม่มีค่าใช้จ่ายเลย ทำควบคู่กับการเดินตอนเช้าได้"]},
+{id:"z4",cat:"sleep",t:"นอนไม่หลับเกิน 20 นาที ให้ลุกออกจากเตียง",cost:"ฟรี",b:["ถ้านอนพลิกไปมาเกิน 20 นาที ให้ลุกไปนั่งที่อื่น ทำอะไรเงียบๆ ในแสงสลัว เช่น อ่านหนังสือกระดาษ","รู้สึกง่วงค่อยกลับไปนอน เพื่อไม่ให้สมองเรียนรู้ว่าเตียงคือที่สำหรับกังวล","ห้ามหยิบโทรศัพท์มาไถ แสงและเนื้อหาจะยิ่งปลุกสมอง"]},
+{id:"z5",cat:"sleep",t:"ห้องนอนที่ทำให้หลับง่าย",cost:"฿0–300",b:["อุณหภูมิราว 24–26 องศาสำหรับคนไทย ร่างกายต้องลดอุณหภูมิลงถึงจะหลับลึก","มืดสนิท ผ้าปิดตาราคาร้อยกว่าบาทได้ผลพอๆ กับผ้าม่านทึบราคาหลักพัน","อาบน้ำอุ่นก่อนนอน 1–2 ชั่วโมง พอตัวเย็นลงหลังอาบจะง่วงเอง","เอานาฬิกาออกจากสายตา การเห็นว่าตีสองแล้วยังไม่หลับทำให้ยิ่งเครียด"]},
+{id:"d1",cat:"habit",t:"ต่อนิสัยใหม่เข้ากับนิสัยเดิม",cost:"ฟรี",b:["สูตร: หลังจาก [สิ่งที่ทำอยู่แล้วทุกวัน] ฉันจะ [นิสัยใหม่]","ตัวอย่าง: หลังแปรงฟันตอนเช้า ฉันจะทากันแดด / หลังวางกระเป๋าตอนกลับถึงบ้าน ฉันจะเก็บของ 5 ชิ้น","สมองไม่ต้องหาที่ว่างใหม่ในตาราง แค่เกาะไปกับสิ่งที่ทำอยู่แล้ว อัตราสำเร็จสูงกว่าการตั้งเวลาเตือนมาก"]},
+{id:"d2",cat:"habit",t:"กฎ 2 นาที",cost:"ฟรี",b:["ย่อนิสัยใหม่ให้เหลือเวอร์ชันที่ทำเสร็จใน 2 นาที","อ่านหนังสือ 30 นาที → เปิดอ่าน 1 หน้า / วิ่ง 5 กม. → ใส่รองเท้าวิ่งแล้วออกไปหน้าบ้าน","เป้าหมายช่วงแรกคือทำให้เป็นคนที่ไม่ขาด ไม่ใช่ทำให้ได้เยอะ พอไม่ขาดแล้วปริมาณจะตามมาเอง"]},
+{id:"d3",cat:"habit",t:"อย่าขาดสองวันติด",cost:"ฟรี",b:["ขาดหนึ่งวันคืออุบัติเหตุ ขาดสองวันติดคือจุดเริ่มของนิสัยใหม่ที่ชื่อว่าเลิก","วันที่ไม่ไหวจริงๆ ให้ทำเวอร์ชันจิ๋ว เช่น เดิน 5 นาทีแทนวิ่ง ขอแค่ไม่ให้สายขาด","เลิกคิดแบบทั้งหมดหรือไม่เอาเลย ทำได้ 60% ทุกสัปดาห์ชนะทำได้ 100% สองสัปดาห์แล้วหาย"]},
+{id:"d4",cat:"habit",t:"จัดสภาพแวดล้อมให้ทำง่ายกว่าไม่ทำ",cost:"ฟรี",b:["อยากทำอะไร ทำให้มันอยู่ในสายตาและหยิบง่ายที่สุด วางรองเท้าวิ่งไว้หน้าประตู วางขวดน้ำไว้บนโต๊ะ","ไม่อยากทำอะไร เพิ่มขั้นตอนให้มัน เอาขนมเก็บในตู้สูง ถอดแอปออกจากหน้าจอแรก","แรงใจมีจำกัดในแต่ละวัน แต่การจัดของทำครั้งเดียวแล้วช่วยเราไปตลอด"]},
+{id:"d5",cat:"habit",t:"แผนแบบ ถ้า–แล้ว",cost:"ฟรี",b:["เขียนล่วงหน้าว่า ถ้าเจอสถานการณ์ X แล้วฉันจะทำ Y","ถ้าเลิกงานเกินสองทุ่ม แล้วฉันจะเดิน 15 นาทีแทนการวิ่ง","ถ้ามีคนชวนกินข้าวนอกบ้านวันที่ตั้งใจไม่ใช้เงิน แล้วฉันจะไปแต่สั่งแค่เครื่องดื่ม","การตัดสินใจไว้ล่วงหน้าตอนใจเย็น ได้ผลกว่าการใช้ความอดทนตอนเจอสถานการณ์จริง"]},
+{id:"d6",cat:"habit",t:"ทบทวนสัปดาห์ละครั้ง 10 นาที",cost:"ฟรี",b:["เลือกเวลาประจำ เช่น เย็นวันอาทิตย์ ตอบ 3 คำถาม","สัปดาห์นี้อะไรไปได้ดี / อะไรไม่ได้ทำแล้วเพราะอะไร / สัปดาห์หน้าจะเปลี่ยนอะไรแค่หนึ่งอย่าง","หนึ่งอย่างเท่านั้น การแก้ทีละอย่างทำให้เห็นว่าอะไรได้ผลจริง"]},
+{id:"m1",cat:"money",t:"จ่ายให้ตัวเองก่อน",cost:"ฟรี",b:["วันเงินเดือนออก โอนเข้าบัญชีเงินออมทันทีก่อนใช้จ่ายอะไรทั้งสิ้น","ตั้งโอนอัตโนมัติไว้เลยจะได้ไม่ต้องใช้ใจตัดสินใจทุกเดือน","เริ่มที่ 10% ถ้ายังไม่ไหว เริ่มที่ 5% ก็ได้ สำคัญคือให้มันเกิดขึ้นก่อนเงินหมด ไม่ใช่เก็บสิ่งที่เหลือปลายเดือน"]},
+{id:"m2",cat:"money",t:"กฎรอ 24 ชั่วโมง",cost:"ฟรี",b:["ของที่อยากได้และราคาเกิน 1,000 บาท ให้ใส่ตะกร้าทิ้งไว้ 1 วันก่อนกดจ่าย","ถ้าเกิน 5,000 บาท รอ 1 สัปดาห์","ส่วนใหญ่ความอยากจะหายไปเอง สิ่งที่ยังอยากอยู่หลังจากรอ มักเป็นสิ่งที่ควรซื้อจริงๆ"]},
+{id:"m3",cat:"money",t:"คิดราคาเป็นชั่วโมงทำงาน",cost:"ฟรี",b:["เอาเงินเดือนหารด้วยชั่วโมงทำงานต่อเดือน จะได้ค่าตัวต่อชั่วโมงของตัวเอง","เห็นของราคา 3,000 บาท ให้แปลงเป็นจำนวนชั่วโมงที่ต้องนั่งทำงานแลกมา","มุมมองเปลี่ยนทันทีโดยไม่ต้องห้ามตัวเอง"]},
+{id:"m4",cat:"money",t:"วันไม่ใช้เงิน สัปดาห์ละหนึ่งวัน",cost:"ฟรี",b:["เลือกหนึ่งวันที่ไม่จ่ายอะไรเลยนอกจากค่าเดินทางจำเป็น เตรียมอาหารไว้ล่วงหน้า","ไม่ได้เพื่อประหยัดเงินก้อนใหญ่ แต่เพื่อให้เห็นว่ามีรายจ่ายกี่อย่างที่เกิดจากความเคยชิน ไม่ใช่ความจำเป็น","ทำสัปดาห์ละครั้งประหยัดได้จริงเดือนละหลายร้อยถึงพัน"]},
+{id:"m5",cat:"money",t:"ตรวจรายการที่ตัดเงินอัตโนมัติ",cost:"ได้เงินคืน",b:["ไล่ดูรายการสมัครสมาชิกทั้งหมด ถ้าไม่ได้เปิดใช้ 2 เดือนล่าสุด ให้ยกเลิก","เช็กที่ App Store, Google Play และรายการตัดบัตรเครดิตย้อนหลัง 3 เดือน","ทำปีละ 2 ครั้ง คนส่วนใหญ่เจอของที่ลืมยกเลิกอย่างน้อยหนึ่งรายการเสมอ"]},
+{id:"n1",cat:"mind",t:"เขียนทุกอย่างในหัวออกมาก่อนนอน",cost:"ฟรี",b:["ก่อนนอน 10 นาที เขียนทุกเรื่องที่ค้างในหัวลงกระดาษหรือแท็บบันทึกวันในแอปนี้ ไม่ต้องจัดระเบียบ","สมองจะปล่อยวางได้ง่ายขึ้นเมื่อรู้ว่าเรื่องนั้นถูกบันทึกไว้แล้ว ไม่ต้องคอยเตือนตัวเองทั้งคืน","ได้ผลดีเป็นพิเศษกับคนที่นอนแล้วคิดเรื่องงานไม่หยุด"]},
+{id:"n2",cat:"mind",t:"หายใจแบบสี่เหลี่ยม ตอนเครียดเฉียบพลัน",cost:"ฟรี",b:["หายใจเข้านับ 4 กลั้นนับ 4 หายใจออกนับ 4 หยุดนับ 4 แล้ววนซ้ำ 4 รอบ","ใช้ได้ทุกที่โดยไม่มีใครสังเกต ในที่ประชุม ก่อนโทรศัพท์สายยาก ตอนรถติด","ได้ผลเพราะการหายใจออกยาวไปกระตุ้นระบบประสาทที่ทำให้ร่างกายผ่อนคลาย"]},
+{id:"n3",cat:"mind",t:"โฟกัสแบบ 25/5",cost:"ฟรี",b:["ตั้งเวลา 25 นาที ทำงานเดียวโดยไม่สลับ ปิดแจ้งเตือน คว่ำโทรศัพท์","ครบแล้วพัก 5 นาที ลุกเดิน ยืดตัว ไม่ใช่ไถโซเชียล","ครบ 4 รอบพักยาว 20 นาที","ถ้า 25 นาทียังยาวไป เริ่มที่ 15 ก็ได้ ประเด็นคือช่วงเวลาที่ไม่มีอะไรมาขัด"]},
+{id:"n4",cat:"mind",t:"สามอย่างที่ขอบคุณ",cost:"ฟรี",b:["ก่อนนอนเขียนสามสิ่งที่ดีของวันนี้ ให้เจาะจง ไม่ใช่คำกว้างๆ","ไม่ใช่ ขอบคุณครอบครัว แต่เป็น แม่โทรมาถามว่ากินข้าวหรือยัง","การทำต่อเนื่องหลายสัปดาห์ช่วยเรื่องอารมณ์และการนอนได้จริง","แท็บบันทึกวันในแอปนี้มีช่องให้เขียนอยู่แล้ว"]},
+{id:"n5",cat:"mind",t:"เก็บโทรศัพท์ให้พ้นเตียง",cost:"฿100–200",b:["ซื้อนาฬิกาปลุกจริงราคาร้อยกว่าบาท แล้วชาร์จโทรศัพท์นอกห้องนอนหรืออีกฝั่งของห้อง","สองสิ่งที่เปลี่ยนทันที คือไม่ไถก่อนนอน และไม่หยิบดูทันทีที่ลืมตา","ครึ่งชั่วโมงแรกหลังตื่นเป็นช่วงที่กำหนดอารมณ์ทั้งวัน"]}
+];
+
+/* ══════════ HELPERS ══════════ */
+var MON=["ม.ค.","ก.พ.","มี.ค.","เม.ย.","พ.ค.","มิ.ย.","ก.ค.","ส.ค.","ก.ย.","ต.ค.","พ.ย.","ธ.ค."];
+var MONF=["มกราคม","กุมภาพันธ์","มีนาคม","เมษายน","พฤษภาคม","มิถุนายน","กรกฎาคม","สิงหาคม","กันยายน","ตุลาคม","พฤศจิกายน","ธันวาคม"];
+var DOW=["อา","จ","อ","พ","พฤ","ศ","ส"];
+function p2(n){return(n<10?"0":"")+n;}
+function ds(d){d=d||new Date();return d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate());}
+function pd(s){var a=s.split("-");return new Date(+a[0],+a[1]-1,+a[2]);}
+function addD(s,n){var d=pd(s);d.setDate(d.getDate()+n);return ds(d);}
+function thDate(s){var d=pd(s);return d.getDate()+" "+MON[d.getMonth()]+" "+(d.getFullYear()+543);}
+function mny(n){n=Math.round((n||0)*100)/100;return n.toLocaleString("th-TH",{maximumFractionDigits:2});}
+function uid(){return Math.random().toString(36).slice(2,10);}
+function dim(y,m){return new Date(y,m+1,0).getDate();}
+function wkKey(s){var d=pd(s),t=new Date(d);t.setDate(d.getDate()+4-(d.getDay()||7));var y0=new Date(t.getFullYear(),0,1);return t.getFullYear()+"-W"+p2(Math.ceil(((t-y0)/864e5+1)/7));}
+function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+function bar(v,max,c,h){var p=max>0?Math.min(100,v/max*100):0;return '<div class="bar" style="height:'+(h||8)+'px"><i style="width:'+p+'%;background:'+c+'"></i></div>';}
+
+/* ══════════ STATE ══════════ */
+var KEY="bow_life_v1";
+var DEF={
+ txns:[],
+ budgets:{food:6000,travel:2000,home:3000,shop:2000,fun:1500,learn:1000},
+ goals:[],bills:[],
+ habits:[{id:"hb1",n:"วิ่ง/ออกกำลังกาย",e:"🏃‍♀️"},{id:"hb2",n:"จดรายจ่ายวันนี้",e:"✍️"},{id:"hb3",n:"อ่าน/เรียนรู้ 20 นาที",e:"📖"},{id:"hb4",n:"นอนก่อน 23:00",e:"😴"}],
+ habitLog:{},tasks:[],journal:{},
+ care:{waterTarget:8,height:0,
+   am:[{id:"a1",n:"ล้างหน้า"},{id:"a2",n:"มอยส์เจอไรเซอร์"},{id:"a3",n:"กันแดด SPF30+"}],
+   pm:[{id:"p1",n:"ล้างเครื่องสำอาง/ล้างหน้า"},{id:"p2",n:"ทรีตเมนต์ (ถ้ามี)"},{id:"p3",n:"มอยส์เจอไรเซอร์"}]},
+ careLog:{},body:[],
+ chores:[
+  {id:"q1",n:"เก็บของเข้าที่ 15 นาที",f:"day"},{id:"q2",n:"ล้างจานให้ซิงก์ว่าง",f:"day"},
+  {id:"q3",n:"เช็ดเคาน์เตอร์ครัว",f:"day"},{id:"q4",n:"เก็บกระบะทรายแมว",f:"day"},
+  {id:"w1",n:"ดูดฝุ่น/ถูพื้น",f:"week"},{id:"w2",n:"ล้างห้องน้ำ",f:"week"},
+  {id:"w3",n:"ซักผ้า + เปลี่ยนผ้าปูที่นอน",f:"week"},{id:"w4",n:"เช็ดฝุ่นชั้นวาง/กระจก",f:"week"},
+  {id:"w5",n:"เคลียร์ตู้เย็น ทิ้งของหมดอายุ",f:"week"},
+  {id:"o1",n:"ล้างเครื่องซักผ้าด้วยน้ำส้มสายชู",f:"month"},{id:"o2",n:"ล้างฟิลเตอร์แอร์",f:"month"},
+  {id:"o3",n:"ล้างไมโครเวฟ/เตาอบ",f:"month"},{id:"o4",n:"จัดตู้เสื้อผ้า ทิ้ง/บริจาค",f:"month"},
+  {id:"o5",n:"ล้างตะกรันกาต้มน้ำ/ฝักบัว",f:"month"}],
+ choreLog:{},favTips:[]
+};
+var S,UI={tab:"home",money:"list",bsec:"budget",plan:"task",care:"day",tipCat:"all",tipQ:"",tipOpen:"",q:"",filter:"all",sheet:"",edit:null,
+  amt:"",atype:"out",acat:"food",anote:"",adate:ds(),awallet:"เงินสด",armed:false,restore:""};
+var TODAY=ds(),CUR={y:new Date().getFullYear(),m:new Date().getMonth()};
+
+function load(){
+  try{var raw=localStorage.getItem(KEY);
+    if(raw){var p=JSON.parse(raw);S=Object.assign({},DEF,p);S.care=Object.assign({},DEF.care,p.care||{});}
+    else S=JSON.parse(JSON.stringify(DEF));
+  }catch(e){S=JSON.parse(JSON.stringify(DEF));}
+}
+var saveT;
+function save(){clearTimeout(saveT);saveT=setTimeout(function(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){toast("บันทึกไม่ได้ พื้นที่เต็ม");}},250);}
+function toast(m){var t=document.getElementById("toast");t.textContent=m;t.className="on";setTimeout(function(){t.className="";},1700);}
+
+/* ══════════ DERIVED ══════════ */
+function mPre(){return CUR.y+"-"+p2(CUR.m+1);}
+function mTx(){var p=mPre();return S.txns.filter(function(t){return t.date.indexOf(p)===0;});}
+function sum(a,ty){var s=0;a.forEach(function(t){if(t.type===ty)s+=t.amount;});return s;}
+function byCat(){var m={},a=mTx();a.forEach(function(t){if(t.type==="out")m[t.cat]=(m[t.cat]||0)+t.amount;});
+  return Object.keys(m).map(function(k){var c=catOf("out",k);return{id:k,v:m[k],n:c.n,e:c.e,c:c.c};}).sort(function(x,y){return y.v-x.v;});}
+function totalBudget(){var s=0;for(var k in S.budgets)s+=+S.budgets[k]||0;return s;}
+function careDay(){return S.careLog[TODAY]||{water:0,sleep:0,am:[],pm:[]};}
+function setCare(o){var c=Object.assign({},careDay(),o);S.careLog[TODAY]=c;save();}
+function streak(id){var n=0,d=TODAY;if((S.habitLog[d]||[]).indexOf(id)<0)d=addD(TODAY,-1);
+  while((S.habitLog[d]||[]).indexOf(id)>=0){n++;d=addD(d,-1);}return n;}
+
+/* ══════════ VIEWS ══════════ */
+function vHome(){
+  var a=mTx(),inc=sum(a,"in"),exp=sum(a,"out"),bal=inc-exp,tb=totalBudget();
+  var D=dim(CUR.y,CUR.m),isNow=CUR.y===new Date().getFullYear()&&CUR.m===new Date().getMonth();
+  var dayN=isNow?new Date().getDate():D;
+  var perDay=tb>0?(tb-exp)/Math.max(1,D-dayN+1):0;
+  var spentT=S.txns.filter(function(t){return t.date===TODAY&&t.type==="out";}).reduce(function(x,y){return x+y.amount;},0);
+  var h="";
+  h+='<div class="card dark"><div style="font-size:12px;opacity:.6">คงเหลือเดือนนี้</div>'+
+    '<div class="num" style="font-size:38px;font-weight:700;line-height:1.15;color:'+(bal<0?"#F0A0A8":"#fff")+'">'+mny(bal)+'<span style="font-size:14px;opacity:.5;font-weight:400"> บาท</span></div>'+
+    '<div style="display:flex;gap:22px;margin-top:14px;padding-top:14px;border-top:1px solid rgba(255,255,255,.13)">'+
+    '<div><div style="font-size:11.5px;opacity:.55">↓ รายรับ</div><div class="num" style="font-size:18px;font-weight:600;color:#8FD6AE">'+mny(inc)+'</div></div>'+
+    '<div><div style="font-size:11.5px;opacity:.55">↑ รายจ่าย</div><div class="num" style="font-size:18px;font-weight:600;color:#F0A0A8">'+mny(exp)+'</div></div></div></div>';
+  if(tb>0){
+    h+='<div class="card"><div class="between" style="align-items:flex-start"><div>'+
+      '<div class="sub">ใช้ได้อีกวันละ (ถึงสิ้นเดือน)</div>'+
+      '<div class="num" style="font-size:27px;font-weight:700;color:'+(perDay<0?"var(--red)":"var(--green)")+'">'+mny(Math.max(0,perDay))+'<span style="font-size:12.5px;color:var(--muted);font-weight:400"> บาท/วัน</span></div></div>'+
+      '<div style="text-align:right"><div class="sub">วันนี้ใช้ไป</div><div class="num" style="font-size:17px;font-weight:600;color:'+(spentT>perDay&&perDay>0?"var(--red)":"var(--ink)")+'">'+mny(spentT)+'</div></div></div>'+
+      '<div style="margin-top:12px">'+bar(exp,tb,exp>tb?"var(--red)":"var(--green)",9)+
+      '<div class="between sub" style="margin-top:6px"><span>ใช้ไป '+mny(exp)+'</span><span>งบ '+mny(tb)+'</span></div></div></div>';
+  }
+  /* water + routine */
+  var cd=careDay(),wt=S.care.waterTarget||8;
+  h+='<div class="card"><div class="between" style="margin-bottom:10px"><div class="h" style="margin:0">💧 น้ำวันนี้</div><div class="sub num">'+(cd.water||0)+'/'+wt+' แก้ว</div></div><div style="display:flex;gap:6px;flex-wrap:wrap">';
+  for(var i=0;i<wt;i++){var on=(cd.water||0)>i;
+    h+='<button data-a="water" data-i="'+i+'" style="width:31px;height:35px;border-radius:9px;font-size:15px;background:'+(on?"var(--blueSoft)":"#F5F7F5")+';border:1px solid '+(on?"var(--blue)":"var(--line)")+'"><span style="'+(on?"":"filter:grayscale(1);opacity:.28")+'">💧</span></button>';}
+  h+='</div><div style="display:flex;gap:8px;margin-top:12px">'+
+    '<button data-a="go" data-t="care" style="flex:1;padding:9px 11px;border-radius:12px;background:#F7F9F7;border:1px solid var(--line);font-size:12.5px;display:flex;justify-content:space-between"><span>รูทีนเช้า</span><b class="num">'+(cd.am||[]).length+'/'+S.care.am.length+'</b></button>'+
+    '<button data-a="go" data-t="care" style="flex:1;padding:9px 11px;border-radius:12px;background:#F7F9F7;border:1px solid var(--line);font-size:12.5px;display:flex;justify-content:space-between"><span>ก่อนนอน</span><b class="num">'+(cd.pm||[]).length+'/'+S.care.pm.length+'</b></button></div></div>';
+  /* ribbon */
+  var rb=[],mx=1;
+  for(var d=0;d<D;d++)rb.push({d:d+1,out:0,done:(S.habitLog[mPre()+"-"+p2(d+1)]||[]).length});
+  a.forEach(function(t){if(t.type==="out")rb[pd(t.date).getDate()-1].out+=t.amount;});
+  rb.forEach(function(r){if(r.out>mx)mx=r.out;});
+  h+='<div class="card"><div class="between" style="margin-bottom:12px"><div class="h" style="margin:0">ริบบิ้นประจำเดือน</div><div style="font-size:10.5px;color:var(--muted)">แท่ง=เงิน · จุด=วินัย</div></div>'+
+    '<div style="display:flex;align-items:flex-end;gap:2px;height:52px">';
+  rb.forEach(function(r){var hh=Math.max(r.out>0?6:2,r.out/mx*46);
+    h+='<div style="flex:1;height:'+hh+'px;border-radius:2px;background:'+(r.out===0?"#E4E9E4":(isNow&&r.d===dayN?"var(--ink)":"var(--green)"))+';opacity:'+(r.out===0?1:(.35+r.out/mx*.65).toFixed(2))+'"></div>';});
+  h+='</div><div style="display:flex;gap:2px;margin-top:6px">';
+  rb.forEach(function(r){h+='<div style="flex:1;display:flex;justify-content:center"><i style="width:4px;height:4px;border-radius:99px;background:'+(r.done===0?"#E4E9E4":"var(--amber)")+';opacity:'+(r.done===0?1:Math.min(1,.4+r.done*.25))+'"></i></div>';});
+  h+='</div><div class="between" style="font-size:10px;color:var(--muted);margin-top:4px"><span>1</span><span>'+Math.round(D/2)+'</span><span>'+D+'</span></div></div>';
+  /* habits */
+  if(S.habits.length){
+    var th=S.habitLog[TODAY]||[];
+    h+='<div class="card"><div class="between" style="margin-bottom:10px"><div class="h" style="margin:0">วินัยวันนี้</div><div class="sub">'+th.length+'/'+S.habits.length+'</div></div>';
+    S.habits.forEach(function(x){var on=th.indexOf(x.id)>=0,st=streak(x.id);
+      h+='<div class="chk'+(on?" on":"")+'" data-a="habit" data-id="'+x.id+'"><div class="box">'+(on?"✓":'<span style="font-size:12px">'+x.e+'</span>')+'</div><div class="grow trunc" style="font-size:14px'+(on?";color:var(--green)":"")+'">'+esc(x.n)+'</div>'+
+      (st>0?'<span style="font-size:11px;font-weight:600;background:var(--amberSoft);color:#A67514;padding:2px 8px;border-radius:99px">🔥 '+st+'</span>':'')+'</div>';});
+    h+='<div style="margin-top:10px">'+bar(th.length,S.habits.length,"var(--amber)",5)+'</div></div>';
+  }
+  /* tasks */
+  var op=S.tasks.filter(function(t){return !t.done&&(!t.due||t.due<=TODAY);});
+  if(op.length){
+    h+='<div class="card"><div class="between" style="margin-bottom:8px"><div class="h" style="margin:0">สิ่งที่ต้องทำ</div><button data-a="go" data-t="plan" style="font-size:12px;color:var(--green)">ดูทั้งหมด</button></div>';
+    op.slice(0,3).forEach(function(t){h+='<div class="row" style="font-size:14px;margin-bottom:6px"><i style="width:6px;height:6px;border-radius:99px;background:'+(t.pri==="high"?"var(--red)":t.pri==="mid"?"var(--amber)":"var(--muted)")+'"></i><span class="grow trunc">'+esc(t.title)+'</span></div>';});
+    h+='</div>';
+  }
+  /* top cats */
+  var bc=byCat();
+  if(bc.length){
+    h+='<div class="card"><div class="h">ใช้ไปกับอะไรมากที่สุด</div>';
+    bc.slice(0,4).forEach(function(c){var bd=+S.budgets[c.id]||0,ov=bd>0&&c.v>bd;
+      h+='<div style="margin-bottom:10px"><div class="between" style="font-size:13.5px;margin-bottom:4px"><span>'+c.e+' '+esc(c.n)+'</span><b class="num" style="color:'+(ov?"var(--red)":"var(--ink)")+'">'+mny(c.v)+'</b></div>'+bar(c.v,bd>0?bd:bc[0].v,ov?"var(--red)":c.c,5)+'</div>';});
+    h+='</div>';
+  }
+  if(!S.txns.length)h+='<div class="card" style="text-align:center"><div style="font-size:30px">📓</div><div class="h" style="margin:6px 0 4px">เริ่มบันทึกวันแรก</div><div class="sub">กดปุ่ม + มุมขวาล่าง</div></div>';
+  return h;
+}
+
+function vMoney(){
+  var h='<div class="tabs">'+
+    ['list|รายการ','plan|งบ/เป้าหมาย','report|สรุป'].map(function(x){var p=x.split("|");
+      return '<button data-a="sub" data-k="money" data-v="'+p[0]+'" class="'+(UI.money===p[0]?"on":"")+'">'+p[1]+'</button>';}).join("")+'</div>';
+  if(UI.money==="list")h+=vList();
+  else if(UI.money==="plan")h+=vBudget();
+  else h+=vReport();
+  return h;
+}
+
+function vList(){
+  var rows=mTx();
+  if(UI.filter!=="all")rows=rows.filter(function(t){return t.type===UI.filter;});
+  if(UI.q.trim()){var s=UI.q.trim().toLowerCase();
+    rows=rows.filter(function(t){return (t.note||"").toLowerCase().indexOf(s)>=0||catOf(t.type,t.cat).n.indexOf(s)>=0||String(t.amount).indexOf(s)>=0;});}
+  rows=rows.slice().sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:0;});
+  var h='<div class="card" style="padding:0 12px;margin-bottom:10px"><div class="row"><span style="color:var(--muted)">🔍</span>'+
+    '<input id="qsearch" data-in="q" placeholder="ค้นหารายการ" value="'+esc(UI.q)+'" style="border:none;padding:12px 0"></div></div>'+
+    '<div class="scroll">'+['all|ทั้งหมด','out|รายจ่าย','in|รายรับ'].map(function(x){var p=x.split("|");
+      return '<button class="pill '+(UI.filter===p[0]?"on":"")+'" data-a="filter" data-v="'+p[0]+'">'+p[1]+'</button>';}).join("")+'</div>';
+  if(!rows.length)return h+'<div class="card sub" style="text-align:center">ยังไม่มีรายการในเดือนนี้</div>';
+  var g={},order=[];
+  rows.forEach(function(t){if(!g[t.date]){g[t.date]=[];order.push(t.date);}g[t.date].push(t);});
+  order.forEach(function(dt){
+    var li=g[dt],din=sum(li,"in"),dout=sum(li,"out");
+    h+='<div class="between" style="padding:0 4px 6px"><b style="font-size:12.5px;color:var(--ink70)">'+DOW[pd(dt).getDay()]+' · '+thDate(dt)+'</b>'+
+      '<span class="num" style="font-size:11.5px;color:var(--muted)">'+(din>0?'<span style="color:var(--green)">+'+mny(din)+'</span> ':'')+(dout>0?"−"+mny(dout):"")+'</span></div><div class="card">';
+    li.forEach(function(t,ix){var c=catOf(t.type,t.cat);
+      h+='<div class="row" style="'+(ix?"margin-top:14px":"")+'"><div style="width:36px;height:36px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:16px;background:'+(t.type==="in"?"var(--greenSoft)":"#F3F5F3")+'">'+c.e+'</div>'+
+        '<div class="grow"><div class="trunc" style="font-size:14px;font-weight:500">'+esc(t.note||c.n)+'</div><div class="sub trunc">'+esc(c.n)+(t.wallet?" · "+esc(t.wallet):"")+'</div></div>'+
+        '<div style="text-align:right"><div class="num" style="font-weight:600;color:'+(t.type==="in"?"var(--green)":"var(--ink)")+'">'+(t.type==="in"?"+":"−")+mny(t.amount)+'</div>'+
+        '<div style="margin-top:2px"><button data-a="edit" data-id="'+t.id+'" style="font-size:11px;color:var(--muted)">แก้ไข</button> <button data-a="delTxn" data-id="'+t.id+'" style="font-size:11px;color:var(--red)">ลบ</button></div></div></div>';});
+    h+='</div>';
+  });
+  return h;
+}
+
+function vBudget(){
+  var bc=byCat(),exp=sum(mTx(),"out"),tb=totalBudget();
+  function spent(id){for(var i=0;i<bc.length;i++)if(bc[i].id===id)return bc[i].v;return 0;}
+  var h='<div class="scroll">'+['budget|งบรายหมวด','goal|เป้าหมายออม','bill|บิลประจำ'].map(function(x){var p=x.split("|");
+    return '<button class="pill '+(UI.bsec===p[0]?"on":"")+'" data-a="bsec" data-v="'+p[0]+'">'+p[1]+'</button>';}).join("")+'</div>';
+  if(UI.bsec==="budget"){
+    h+='<div class="card"><div class="between"><span class="sub">งบรวมทั้งเดือน</span><b class="num" style="font-size:20px">'+mny(tb)+'</b></div>'+
+      '<div style="margin-top:8px">'+bar(exp,tb,exp>tb?"var(--red)":"var(--green)",9)+'</div>'+
+      '<div class="between sub" style="margin-top:6px"><span>ใช้ไป '+mny(exp)+'</span><span>'+(tb>0?"เหลือ "+mny(Math.max(0,tb-exp)):"ยังไม่ตั้งงบ")+'</span></div></div>';
+    h+='<div class="card"><div class="h">ตั้งงบรายหมวด</div><div class="sub" style="margin:-6px 0 12px">ใส่ 0 ถ้าไม่อยากคุมหมวดนั้น</div>';
+    CATS_OUT.forEach(function(c){var bd=+S.budgets[c.id]||0,sp=spent(c.id),ov=bd>0&&sp>bd;
+      h+='<div style="margin-bottom:12px"><div class="row"><span style="width:22px;font-size:16px">'+c.e+'</span><span class="grow trunc" style="font-size:13.5px">'+esc(c.n)+'</span>'+
+        '<input class="num" type="number" inputmode="decimal" data-in="budget" data-id="'+c.id+'" value="'+(bd||"")+'" placeholder="0" style="width:94px;padding:8px 10px;text-align:right;font-weight:600"></div>'+
+        (bd>0?'<div style="margin:6px 0 0 32px">'+bar(sp,bd,ov?"var(--red)":c.c,4)+'<div style="font-size:11px;margin-top:3px;color:'+(ov?"var(--red)":"var(--muted)")+'">'+(ov?"เกินงบ "+mny(sp-bd):"ใช้ไป "+mny(sp)+" · เหลือ "+mny(bd-sp))+'</div></div>':'')+'</div>';});
+    h+='</div>';
+  }
+  if(UI.bsec==="goal"){
+    h+='<div class="card"><div class="h">ตั้งเป้าหมายใหม่</div><div class="row" style="margin-bottom:8px">'+
+      '<input id="gn" placeholder="เช่น ทริปญี่ปุ่น" style="flex:1.6"><input id="gt" class="num" type="number" inputmode="decimal" placeholder="ยอด" style="flex:1"></div>'+
+      '<div class="row"><input id="gd" type="date" style="flex:1"><button class="btn sm" data-a="addGoal">สร้าง</button></div></div>';
+    S.goals.forEach(function(g){
+      var pct=Math.min(100,g.saved/g.target*100),left=Math.max(0,g.target-g.saved),pm=null;
+      if(g.due)pm=left/Math.max(1,Math.round((pd(g.due)-new Date())/864e5/30));
+      h+='<div class="card"><div class="between" style="align-items:flex-start"><div><b style="font-size:15.5px">'+esc(g.n)+'</b>'+(g.due?'<div class="sub">ภายใน '+thDate(g.due)+'</div>':'')+'</div>'+
+        '<button data-a="delGoal" data-id="'+g.id+'" style="color:var(--muted)">🗑</button></div>'+
+        '<div class="row" style="align-items:baseline;margin-top:8px"><b class="num" style="font-size:22px;color:var(--green)">'+mny(g.saved)+'</b><span class="sub">/ '+mny(g.target)+' บาท</span><span class="grow"></span><b class="num sub">'+Math.round(pct)+'%</b></div>'+
+        '<div style="margin-top:8px">'+bar(g.saved,g.target,"var(--green)",9)+'</div>'+
+        (pm!==null&&left>0?'<div style="margin-top:8px;background:var(--amberSoft);color:#8A6210;font-size:12px;padding:9px 12px;border-radius:12px">ต้องเก็บอีกเดือนละ ~'+mny(pm)+' บาท จึงจะทันกำหนด</div>':'')+
+        (left===0?'<div style="margin-top:8px;background:var(--greenSoft);color:var(--green);font-size:12.5px;padding:9px;border-radius:12px;text-align:center">ครบแล้ว เก่งมาก 🎉</div>':'')+
+        '<div class="row" style="margin-top:12px">'+[100,500,1000].map(function(v){return '<button data-a="goalAdd" data-id="'+g.id+'" data-v="'+v+'" class="num" style="flex:1;padding:9px;border-radius:12px;background:#F5F7F5;border:1px solid var(--line);font-weight:600">+'+v+'</button>';}).join("")+'</div>'+
+        '<div class="row" style="margin-top:8px"><input class="num" type="number" inputmode="decimal" id="gv_'+g.id+'" placeholder="ระบุเอง (ติดลบ=ถอน)" style="flex:1;padding:9px 11px;font-size:13px"><button class="btn sm" data-a="goalCustom" data-id="'+g.id+'">เก็บ</button></div></div>';});
+    if(!S.goals.length)h+='<div class="card sub" style="text-align:center">ยังไม่มีเป้าหมาย ลองตั้งสักอย่างที่อยากได้จริงๆ 🌱</div>';
+  }
+  if(UI.bsec==="bill"){
+    h+='<div class="card"><div class="h">บิลที่ต้องจ่ายทุกเดือน</div><div class="sub" style="margin:-6px 0 12px">ติ๊กเมื่อจ่ายแล้ว ระบบจะบันทึกเป็นรายจ่ายให้อัตโนมัติ</div>';
+    S.bills.forEach(function(b){var paid=(b.paid||[]).indexOf(mPre())>=0;
+      h+='<div class="chk'+(paid?" on":"")+'"><div class="box" data-a="bill" data-id="'+b.id+'">'+(paid?"✓":"")+'</div>'+
+        '<div class="grow" data-a="bill" data-id="'+b.id+'"><div class="trunc" style="font-size:14px">'+esc(b.n)+'</div><div class="sub">ทุกวันที่ '+b.day+' · '+esc(catOf("out",b.cat).n)+'</div></div>'+
+        '<b class="num">'+mny(b.amount)+'</b><button data-a="delBill" data-id="'+b.id+'" style="color:var(--muted)">🗑</button></div>';});
+    if(!S.bills.length)h+='<div class="sub">ยังไม่มีบิลประจำ</div>';
+    h+='</div><div class="card"><div class="h">เพิ่มบิล</div><div class="row" style="margin-bottom:8px">'+
+      '<input id="bn" placeholder="เช่น ค่าเน็ต" style="flex:1.6"><input id="ba" class="num" type="number" inputmode="decimal" placeholder="ยอด" style="flex:1"></div>'+
+      '<div class="row"><input id="bd" class="num" type="number" value="1" style="width:70px"><select id="bc" style="flex:1">'+
+      CATS_OUT.map(function(c){return '<option value="'+c.id+'">'+c.e+' '+c.n+'</option>';}).join("")+'</select><button class="btn sm" data-a="addBill">เพิ่ม</button></div></div>';
+  }
+  h+='<button class="btn ghost" data-a="sheet" data-v="data" style="margin-bottom:14px">⚙️ สำรอง / กู้คืน / ล้างข้อมูล</button>';
+  return h;
+}
+
+function vReport(){
+  var a=mTx(),inc=sum(a,"in"),exp=sum(a,"out"),bc=byCat();
+  var D=dim(CUR.y,CUR.m),pre=mPre();
+  var days=[];for(var i=0;i<D;i++)days.push(0);
+  a.forEach(function(t){if(t.type==="out")days[pd(t.date).getDate()-1]+=t.amount;});
+  var dmax=Math.max.apply(null,days.concat([1]));
+  var uniq={};a.forEach(function(t){if(t.type==="out")uniq[t.date]=1;});
+  var avgDay=exp/Math.max(1,Object.keys(uniq).length);
+  var saveRate=inc>0?(inc-exp)/inc*100:0;
+  var bk={need:0,want:0,save:0};a.forEach(function(t){if(t.type==="out")bk[catOf("out",t.cat).b]+=t.amount;});
+  var bTot=bk.need+bk.want+bk.save||1;
+  /* last 6 */
+  var l6=[];
+  for(var k=5;k>=0;k--){var m=CUR.m-k,y=CUR.y;while(m<0){m+=12;y--;}
+    var p=y+"-"+p2(m+1),tt=S.txns.filter(function(t){return t.date.indexOf(p)===0;});
+    l6.push({n:MON[m],i:sum(tt,"in"),o:sum(tt,"out")});}
+  var prevO=l6[4]?l6[4].o:0,hasPrev=prevO>0;var diff=exp-prevO;
+  var mdays=[];for(var q=0;q<D;q++)mdays.push(pre+"-"+p2(q+1));
+  var done=0;mdays.forEach(function(d){done+=(S.habitLog[d]||[]).length;});
+  var disc=Math.round(done/((S.habits.length*D)||1)*100);
+  var wdays=mdays.filter(function(d){return ((S.careLog[d]||{}).water||0)>=(S.care.waterTarget||8);}).length;
+
+  var h='<div class="g2" style="margin-bottom:14px">'+
+   '<div class="card"><div class="sub">อัตราการเก็บเงิน</div><b class="num" style="font-size:24px;color:'+(saveRate>=20?"var(--green)":saveRate>=0?"var(--amber)":"var(--red)")+'">'+(inc>0?Math.round(saveRate)+"%":"—")+'</b><div style="font-size:11px;color:var(--muted)">เป้าที่ดี ≥ 20%</div></div>'+
+   '<div class="card"><div class="sub">คะแนนวินัย</div><b class="num" style="font-size:24px;color:'+(disc>=70?"var(--green)":disc>=40?"var(--amber)":"var(--red)")+'">'+disc+'%</b><div style="font-size:11px;color:var(--muted)">ทำได้ '+done+' ครั้ง</div></div>'+
+   '<div class="card"><div class="sub">เฉลี่ยต่อวันที่ใช้เงิน</div><b class="num" style="font-size:22px">'+mny(avgDay||0)+'</b></div>'+
+   '<div class="card"><div class="sub">วันที่ดื่มน้ำครบ</div><b class="num" style="font-size:22px;color:var(--blue)">'+wdays+' <span class="sub">วัน</span></b></div></div>';
+  h+='<div class="card"><div class="sub">เทียบเดือนก่อน</div>'+(hasPrev?'<b class="num" style="font-size:21px;color:'+(diff>0?"var(--red)":"var(--green)")+'">'+(diff>0?"ใช้มากขึ้น +":"ใช้น้อยลง −")+mny(Math.abs(diff))+' บาท</b>':'<b style="font-size:16px;color:var(--muted)">ยังไม่มีข้อมูลเดือนก่อน</b>')+'</div>';
+  /* donut */
+  if(bc.length){
+    var R=54,C=2*Math.PI*R,off=0;
+    h+='<div class="card"><div class="h">สัดส่วนรายจ่าย</div><div style="text-align:center"><svg width="160" height="160" viewBox="0 0 140 140">';
+    bc.forEach(function(c){var frac=c.v/exp,len=frac*C;
+      h+='<circle cx="70" cy="70" r="'+R+'" fill="none" stroke="'+c.c+'" stroke-width="21" stroke-dasharray="'+len+' '+(C-len)+'" stroke-dashoffset="'+(-off)+'" transform="rotate(-90 70 70)"></circle>';
+      off+=len;});
+    h+='</svg></div>';
+    bc.forEach(function(c){h+='<div class="row" style="font-size:13px;margin-top:6px"><i style="width:9px;height:9px;border-radius:3px;background:'+c.c+'"></i><span class="grow trunc">'+esc(c.n)+'</span><span class="sub">'+Math.round(c.v/(exp||1)*100)+'%</span><b class="num">'+mny(c.v)+'</b></div>';});
+    h+='</div>';
+  }
+  /* 50/30/20 */
+  h+='<div class="card"><div class="h">กฎ 50 / 30 / 20</div><div class="sub" style="margin:-6px 0 12px">จำเป็น 50% · อยากได้ 30% · ออม 20%</div>';
+  [["จำเป็น",bk.need,50,"var(--blue)"],["อยากได้",bk.want,30,"#B2557A"],["ออม/ลงทุน",bk.save,20,"var(--green)"]].forEach(function(x){
+    var p=Math.round(x[1]/bTot*100);
+    h+='<div style="margin-bottom:12px"><div class="between" style="font-size:13px;margin-bottom:4px"><span>'+x[0]+'</span><b class="num" style="color:'+(p>x[2]+8?"var(--red)":"var(--ink)")+'">'+p+'% <span class="sub" style="font-weight:400">เป้า '+x[2]+'%</span></b></div>'+bar(p,100,x[3],6)+'</div>';});
+  h+='</div>';
+  /* daily bars */
+  h+='<div class="card"><div class="h">รายจ่ายรายวัน</div><div style="display:flex;align-items:flex-end;gap:2px;height:90px">';
+  days.forEach(function(v){h+='<div style="flex:1;height:'+Math.max(v>0?4:1,v/dmax*84)+'px;background:'+(v>0?"var(--green)":"#E4E9E4")+';border-radius:2px"></div>';});
+  h+='</div><div class="between" style="font-size:10px;color:var(--muted);margin-top:4px"><span>1</span><span>'+D+'</span></div>'+
+    '<div class="sub" style="margin-top:6px">สูงสุด '+mny(dmax)+' บาทในหนึ่งวัน</div></div>';
+  /* 6 month */
+  var m6=Math.max(1,Math.max.apply(null,l6.map(function(x){return Math.max(x.i,x.o);})));
+  h+='<div class="card"><div class="h">ย้อนหลัง 6 เดือน</div><div style="display:flex;gap:6px;align-items:flex-end;height:110px">';
+  l6.forEach(function(x){
+    h+='<div style="flex:1;text-align:center"><div style="display:flex;gap:2px;align-items:flex-end;justify-content:center;height:88px">'+
+      '<div style="width:9px;height:'+Math.max(2,x.i/m6*84)+'px;background:var(--green);border-radius:2px"></div>'+
+      '<div style="width:9px;height:'+Math.max(2,x.o/m6*84)+'px;background:var(--red);border-radius:2px"></div></div>'+
+      '<div style="font-size:10.5px;color:var(--muted);margin-top:3px">'+x.n+'</div></div>';});
+  h+='</div><div class="row" style="justify-content:center;gap:16px;font-size:11.5px;color:var(--muted);margin-top:8px">'+
+    '<span><i style="display:inline-block;width:8px;height:8px;background:var(--green);border-radius:2px"></i> รายรับ</span>'+
+    '<span><i style="display:inline-block;width:8px;height:8px;background:var(--red);border-radius:2px"></i> รายจ่าย</span></div></div>';
+  return h;
+}
+
+function vPlan(){
+  var h='<div class="tabs">'+['task|สิ่งที่ต้องทำ','habit|วินัย','journal|บันทึกวัน'].map(function(x){var p=x.split("|");
+    return '<button data-a="sub" data-k="plan" data-v="'+p[0]+'" class="'+(UI.plan===p[0]?"on":"")+'">'+p[1]+'</button>';}).join("")+'</div>';
+  if(UI.plan==="task"){
+    h+='<div class="card"><input id="tt" placeholder="จะทำอะไรให้สำเร็จ?"><div class="scroll" style="margin-top:10px">'+
+      ['high|สำคัญมาก','mid|ปกติ','low|ไว้ก่อน'].map(function(x){var p=x.split("|");
+        return '<button class="pill '+(UI.pri===p[0]||(!UI.pri&&p[0]==="mid")?"on":"")+'" data-a="pri" data-v="'+p[0]+'">'+p[1]+'</button>';}).join("")+'</div>'+
+      '<div class="row"><input id="td" type="date" value="'+TODAY+'" style="flex:1"><button class="btn sm" data-a="addTask">เพิ่ม</button></div></div>';
+    var op=S.tasks.filter(function(t){return !t.done;}).sort(function(a,b){return (a.due||"9")<(b.due||"9")?-1:1;});
+    var dn=S.tasks.filter(function(t){return t.done;});
+    h+='<div class="card"><div class="h">ยังไม่เสร็จ ('+op.length+')</div>';
+    if(!op.length)h+='<div class="sub">ว่างหมดแล้ว เยี่ยมมาก 🌿</div>';
+    op.forEach(function(t){
+      h+='<div class="chk"><div class="box" data-a="task" data-id="'+t.id+'"></div><div class="grow" data-a="task" data-id="'+t.id+'"><div class="trunc" style="font-size:14px">'+esc(t.title)+'</div>'+
+        (t.due?'<div style="font-size:11px;color:'+(t.due<TODAY?"var(--red)":"var(--muted)")+'">'+(t.due<TODAY?"เลยกำหนด · ":"")+thDate(t.due)+'</div>':'')+'</div>'+
+        '<i style="width:7px;height:7px;border-radius:99px;background:'+(t.pri==="high"?"var(--red)":t.pri==="mid"?"var(--amber)":"var(--muted)")+'"></i>'+
+        '<button data-a="delTask" data-id="'+t.id+'" style="color:var(--muted)">🗑</button></div>';});
+    if(dn.length){
+      h+='<div style="border-top:1px solid var(--line);margin-top:14px;padding-top:12px"><div class="sub" style="margin-bottom:8px">เสร็จแล้ว ('+dn.length+')</div>';
+      dn.slice(0,8).forEach(function(t){h+='<div class="row" style="margin-bottom:7px"><div class="box" data-a="task" data-id="'+t.id+'" style="background:var(--green);border-color:var(--green)">✓</div><span class="grow trunc" style="font-size:13.5px;color:var(--muted);text-decoration:line-through">'+esc(t.title)+'</span><button data-a="delTask" data-id="'+t.id+'" style="color:var(--muted)">🗑</button></div>';});
+      h+='</div>';}
+    h+='</div>';
+  }
+  if(UI.plan==="habit"){
+    var d7=[];for(var i=6;i>=0;i--)d7.push(addD(TODAY,-i));
+    h+='<div class="card"><div class="h">7 วันที่ผ่านมา</div><table style="width:100%;border-collapse:collapse"><tr><th></th>'+
+      d7.map(function(d){return '<th style="width:30px;font-size:10px;font-weight:500;color:'+(d===TODAY?"var(--green)":"var(--muted)")+';padding-bottom:6px">'+DOW[pd(d).getDay()]+'</th>';}).join("")+'</tr>';
+    S.habits.forEach(function(x){
+      h+='<tr><td class="trunc" style="font-size:12.5px;max-width:110px;padding:0 8px 8px 0">'+x.e+' '+esc(x.n)+'</td>'+
+        d7.map(function(d){var on=(S.habitLog[d]||[]).indexOf(x.id)>=0;
+          return '<td style="text-align:center;padding-bottom:8px"><button data-a="habit" data-id="'+x.id+'" data-d="'+d+'" style="width:22px;height:22px;border-radius:7px;color:#fff;font-size:12px;background:'+(on?"var(--green)":"#EFF2EF")+';border:1px solid '+(on?"var(--green)":"var(--line)")+'">'+(on?"✓":"")+'</button></td>';}).join("")+'</tr>';});
+    h+='</table></div><div class="card"><div class="h">สถิติต่อเนื่อง</div>';
+    S.habits.forEach(function(x){h+='<div class="row" style="background:#F7F9F7;padding:9px 12px;border-radius:12px;margin-bottom:8px"><span style="font-size:15px">'+x.e+'</span><span class="grow trunc" style="font-size:13.5px">'+esc(x.n)+'</span>'+
+      '<b class="num" style="font-size:13px;color:'+(streak(x.id)>0?"#A67514":"var(--muted)")+'">🔥 '+streak(x.id)+' วัน</b><button data-a="delHabit" data-id="'+x.id+'" style="color:var(--muted)">🗑</button></div>';});
+    h+='<div class="row" style="margin-top:10px"><input id="hn" placeholder="เพิ่มนิสัยใหม่" style="flex:1"><button class="btn sm" data-a="addHabit">เพิ่ม</button></div></div>';
+  }
+  if(UI.plan==="journal"){
+    var j=S.journal[TODAY]||{mood:0,win:"",note:""};
+    h+='<div class="card"><div class="h" style="margin-bottom:2px">วันนี้เป็นยังไงบ้าง</div><div class="sub" style="margin-bottom:12px">'+thDate(TODAY)+'</div>'+
+      '<div class="between" style="margin-bottom:14px">'+["😫","🙁","😐","🙂","😄"].map(function(e,i){
+        var on=j.mood===i+1;
+        return '<button data-a="mood" data-v="'+(i+1)+'" style="width:54px;height:46px;border-radius:12px;font-size:22px;background:'+(on?"var(--greenSoft)":"#F7F9F7")+';border:1px solid '+(on?"var(--green)":"var(--line)")+';filter:'+(j.mood&&!on?"grayscale(1) opacity(.5)":"none")+'">'+e+'</button>';}).join("")+'</div>'+
+      '<div class="lbl">วันนี้ทำอะไรได้ดี (ชมตัวเองสักหน่อย)</div><textarea data-in="jwin" rows="2" placeholder="เช่น ไม่ซื้อกาแฟนอกบ้าน, วิ่งครบ 5 กม.">'+esc(j.win)+'</textarea>'+
+      '<div class="lbl" style="margin-top:12px">พรุ่งนี้จะทำให้ดีขึ้นยังไง</div><textarea data-in="jnote" rows="2" placeholder="ตั้งใจไว้สั้นๆ 1 ข้อพอ">'+esc(j.note)+'</textarea></div>';
+    var ks=Object.keys(S.journal).filter(function(d){return d!==TODAY;}).sort().reverse().slice(0,10);
+    h+='<div class="card"><div class="h">ย้อนอ่าน</div>';
+    if(!ks.length)h+='<div class="sub">ยังไม่มีบันทึกย้อนหลัง เขียนวันนี้เป็นวันแรกได้เลย</div>';
+    ks.forEach(function(d){var v=S.journal[d];
+      h+='<div style="background:#F7F9F7;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px">'+
+        '<div class="row" style="margin-bottom:4px"><span style="font-size:15px">'+["","😫","🙁","😐","🙂","😄"][v.mood||0]+'</span><span class="sub">'+thDate(d)+'</span></div>'+
+        (v.win?'<div style="font-size:13px">✓ '+esc(v.win)+'</div>':'')+(v.note?'<div style="font-size:12.5px;color:var(--ink70);margin-top:2px">→ '+esc(v.note)+'</div>':'')+'</div>';});
+    h+='</div>';
+  }
+  return h;
+}
+
+function vCare(){
+  var h='<div class="tabs">'+['day|รูทีนวันนี้','body|ร่างกาย','home|บ้าน'].map(function(x){var p=x.split("|");
+    return '<button data-a="sub" data-k="care" data-v="'+p[0]+'" class="'+(UI.care===p[0]?"on":"")+'">'+p[1]+'</button>';}).join("")+'</div>';
+  var cd=careDay();
+  if(UI.care==="day"){
+    var wt=S.care.waterTarget||8;
+    h+='<div class="card"><div class="between" style="margin-bottom:10px"><div class="h" style="margin:0">💧 น้ำวันนี้</div><div class="sub num">'+(cd.water||0)+'/'+wt+' แก้ว</div></div><div style="display:flex;gap:6px;flex-wrap:wrap">';
+    for(var i=0;i<wt;i++){var on=(cd.water||0)>i;
+      h+='<button data-a="water" data-i="'+i+'" style="width:33px;height:37px;border-radius:10px;font-size:16px;background:'+(on?"var(--blueSoft)":"#F5F7F5")+';border:1px solid '+(on?"var(--blue)":"var(--line)")+'"><span style="'+(on?"":"filter:grayscale(1);opacity:.28")+'">💧</span></button>';}
+    h+='</div><div class="row" style="margin-top:12px"><span class="sub">เป้าหมายต่อวัน</span><input class="num" type="number" data-in="wtarget" value="'+wt+'" style="width:66px;padding:7px;text-align:center;font-weight:600"><span class="sub">แก้ว (~250 มล.)</span></div></div>';
+    h+='<div class="card"><div class="h">🌙 เมื่อคืนนอนกี่ชั่วโมง</div><div style="display:flex;gap:6px;flex-wrap:wrap">'+
+      [4,5,6,7,8,9].map(function(x){var on=cd.sleep===x;
+        return '<button class="num" data-a="sleep" data-v="'+x+'" style="width:48px;height:42px;border-radius:12px;font-weight:600;font-size:15px;background:'+(on?"var(--greenSoft)":"#F5F7F5")+';color:'+(on?"var(--green)":"var(--ink70)")+';border:1px solid '+(on?"var(--green)":"var(--line)")+'">'+x+(x===9?"+":"")+'</button>';}).join("")+'</div></div>';
+    [["am","รูทีนเช้า","กันแดดคือขั้นตอนที่ห้ามข้าม"],["pm","รูทีนก่อนนอน","ล้างเครื่องสำอางให้หมดทุกคืน แม้จะเหนื่อยแค่ไหน"]].forEach(function(r){
+      h+='<div class="card"><div class="h" style="margin-bottom:2px">'+r[1]+'</div><div class="sub" style="margin-bottom:12px">'+r[2]+'</div>';
+      (S.care[r[0]]||[]).forEach(function(s){var on=(cd[r[0]]||[]).indexOf(s.id)>=0;
+        h+='<div class="chk'+(on?" on":"")+'"><div class="box" data-a="step" data-slot="'+r[0]+'" data-id="'+s.id+'">'+(on?"✓":"")+'</div>'+
+          '<div class="grow trunc" data-a="step" data-slot="'+r[0]+'" data-id="'+s.id+'" style="font-size:14px">'+esc(s.n)+'</div>'+
+          '<button data-a="delStep" data-slot="'+r[0]+'" data-id="'+s.id+'" style="color:var(--muted)">🗑</button></div>';});
+      h+='<div class="row" style="margin-top:10px"><input id="st_'+r[0]+'" placeholder="เพิ่มขั้นตอน" style="flex:1;padding:9px 11px;font-size:13px"><button class="btn sm" data-a="addStep" data-slot="'+r[0]+'">เพิ่ม</button></div></div>';});
+  }
+  if(UI.care==="body"){
+    var bd=S.body.slice().sort(function(a,b){return a.date<b.date?-1:1;});
+    var last=bd[bd.length-1];
+    var ht=S.care.height||0,bmi=ht>0&&last&&last.weight?last.weight/Math.pow(ht/100,2):0;
+    function avg(x){return x.length?x.reduce(function(a,b){return a+b;},0)/x.length:0;}
+    var r4=bd.filter(function(r){return r.weight&&r.date>=addD(TODAY,-28);}).map(function(r){return r.weight;});
+    var p4=bd.filter(function(r){return r.weight&&r.date<addD(TODAY,-28)&&r.date>=addD(TODAY,-56);}).map(function(r){return r.weight;});
+    var trend=(r4.length&&p4.length)?avg(r4)-avg(p4):null;
+    h+='<div class="card"><div class="h" style="margin-bottom:2px">บันทึกวันนี้</div><div class="sub" style="margin-bottom:12px">ชั่งสัปดาห์ละครั้งพอ เวลาเดิม เช่น เช้าวันเสาร์หลังเข้าห้องน้ำ</div>'+
+      '<div class="row"><div style="flex:1"><div class="lbl">น้ำหนัก (กก.)</div><input id="bw" class="num" type="number" inputmode="decimal" placeholder="'+(last&&last.weight?last.weight:"—")+'" style="font-weight:600"></div>'+
+      '<div style="flex:1"><div class="lbl">รอบเอว (ซม.)</div><input id="bwa" class="num" type="number" inputmode="decimal" placeholder="'+(last&&last.waist?last.waist:"—")+'" style="font-weight:600"></div></div>'+
+      '<button class="btn" data-a="addBody" style="margin-top:12px">บันทึก</button></div>';
+    if(trend!==null)h+='<div class="card"><div class="sub">แนวโน้ม 4 สัปดาห์ (เทียบ 4 สัปดาห์ก่อนหน้า)</div>'+
+      '<b class="num" style="font-size:26px">'+(trend>0?"+":"−")+Math.abs(trend).toFixed(1)+'<span class="sub" style="font-weight:400"> กก. โดยเฉลี่ย</span></b>'+
+      '<div class="sub" style="margin-top:6px;line-height:1.6">ค่าเฉลี่ยหลายสัปดาห์บอกความจริงได้มากกว่าตัวเลขวันเดียว เพราะน้ำหนักขึ้นลงวันละ 1–2 กก. ได้จากน้ำและอาหารในท้อง</div></div>';
+    var ws=bd.filter(function(r){return r.weight;}).slice(-16);
+    if(ws.length>1){
+      var mn=Math.min.apply(null,ws.map(function(r){return r.weight;}))-1;
+      var mxw=Math.max.apply(null,ws.map(function(r){return r.weight;}))+1;
+      var pts=ws.map(function(r,i){var x=10+i*(280/(ws.length-1));var y=90-((r.weight-mn)/(mxw-mn))*70;return x.toFixed(1)+","+y.toFixed(1);}).join(" ");
+      h+='<div class="card"><div class="h">เส้นน้ำหนัก</div><svg viewBox="0 0 300 105" style="width:100%;height:120px">'+
+        '<polyline points="'+pts+'" fill="none" stroke="var(--green)" stroke-width="2.5" stroke-linejoin="round"/>'+
+        ws.map(function(r,i){var x=10+i*(280/(ws.length-1));var y=90-((r.weight-mn)/(mxw-mn))*70;return '<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="3" fill="var(--green)"/>';}).join("")+
+        '</svg><div class="between sub"><span>'+thDate(ws[0].date)+'</span><span>'+thDate(ws[ws.length-1].date)+'</span></div></div>';
+    }
+    h+='<div class="card"><div class="h">ตัวเลขอ้างอิง</div><div class="row" style="margin-bottom:12px"><span class="grow sub">ส่วนสูง (ซม.)</span>'+
+      '<input class="num" type="number" data-in="height" value="'+(ht||"")+'" placeholder="—" style="width:90px;padding:8px 10px;text-align:right;font-weight:600"></div>';
+    if(bmi>0)h+='<div style="background:#F7F9F7;border-radius:12px;padding:10px 12px;margin-bottom:8px;font-size:13px">ดัชนีมวลกาย <b class="num" style="font-size:16px">'+bmi.toFixed(1)+'</b>'+
+      '<div class="sub" style="margin-top:3px;line-height:1.6">เกณฑ์เอเชีย: ต่ำกว่า 18.5 ผอม · 18.5–22.9 ปกติ · 23–24.9 ท้วม · 25 ขึ้นไป อ้วน · เป็นค่าอ้างอิงหยาบๆ ไม่ได้แยกกล้ามเนื้อกับไขมัน</div></div>';
+    if(last&&last.waist>0)h+='<div style="background:#F7F9F7;border-radius:12px;padding:10px 12px;font-size:13px">รอบเอวล่าสุด <b class="num" style="font-size:16px">'+last.waist+'</b> ซม.'+
+      '<div class="sub" style="margin-top:3px">เกณฑ์อ้างอิง: ผู้หญิงไม่เกิน 80 ซม. ผู้ชายไม่เกิน 90 ซม.</div></div>';
+    h+='<div class="sub" style="margin-top:10px;line-height:1.6">ตัวเลขพวกนี้เป็นข้อมูลอ้างอิงทั่วไป ไม่ใช่คำวินิจฉัยทางการแพทย์ ถ้ามีข้อกังวลเรื่องสุขภาพ ควรปรึกษาแพทย์หรือนักโภชนาการ</div></div>';
+  }
+  if(UI.care==="home"){
+    [["day","ทุกวัน","ทำวันละ 15 นาที ดีกว่าทำใหญ่ทีเดียววันเสาร์"],
+     ["week","ทุกสัปดาห์","กระจายเป็นวันละโซน จะไม่มีวันไหนเหนื่อยมาก"],
+     ["month","ทุกเดือน","งานที่ลืมง่ายแต่ทำให้ของใช้อยู่ทน"]].forEach(function(g){
+      var k=g[0]==="day"?TODAY:g[0]==="week"?wkKey(TODAY):TODAY.slice(0,7);
+      var lg=S.choreLog[k]||[];
+      var li=S.chores.filter(function(c){return c.f===g[0];});
+      var dn=li.filter(function(c){return lg.indexOf(c.id)>=0;}).length;
+      h+='<div class="card"><div class="between"><div class="h" style="margin:0">'+g[1]+'</div><div class="sub num">'+dn+'/'+li.length+'</div></div>'+
+        '<div class="sub" style="margin-bottom:10px">'+g[2]+'</div>';
+      li.forEach(function(c){var on=lg.indexOf(c.id)>=0;
+        h+='<div class="chk'+(on?" on":"")+'"><div class="box" data-a="chore" data-id="'+c.id+'" data-f="'+c.f+'" style="'+(on?"background:var(--blue);border-color:var(--blue)":"")+'">'+(on?"✓":"")+'</div>'+
+          '<div class="grow trunc" data-a="chore" data-id="'+c.id+'" data-f="'+c.f+'" style="font-size:14px">'+esc(c.n)+'</div>'+
+          '<button data-a="delChore" data-id="'+c.id+'" style="color:var(--muted)">🗑</button></div>';});
+      if(!li.length)h+='<div class="sub">ยังไม่มีรายการ</div>';
+      if(li.length)h+='<div style="margin-top:10px">'+bar(dn,li.length,"var(--blue)",5)+'</div>';
+      h+='</div>';});
+    h+='<div class="card"><div class="h">เพิ่มงานบ้าน</div><input id="cn" placeholder="เช่น รดน้ำต้นไม้">'+
+      '<div class="scroll" style="margin-top:10px">'+['day|ทุกวัน','week|ทุกสัปดาห์','month|ทุกเดือน'].map(function(x){var p=x.split("|");
+        return '<button class="pill '+((UI.cfreq||"day")===p[0]?"on":"")+'" data-a="cfreq" data-v="'+p[0]+'">'+p[1]+'</button>';}).join("")+'</div>'+
+      '<button class="btn" data-a="addChore">เพิ่มลงเช็กลิสต์</button></div>';
+    h+='<div class="warn"><b>⚠️ ข้อควรระวังก่อนทำความสะอาด</b><br>ห้ามผสมน้ำยาฟอกขาวกับน้ำส้มสายชู แอมโมเนีย หรือน้ำยาล้างห้องน้ำที่มีกรด จะเกิดก๊าซพิษที่อันตรายถึงชีวิต ใช้ทีละอย่าง ล้างออกให้หมดก่อนเปลี่ยนตัว และเปิดหน้าต่างระบายอากาศเสมอ</div>';
+  }
+  return h;
+}
+
+function vTips(){
+  var list=TIPS.slice();
+  if(UI.tipCat==="fav")list=list.filter(function(t){return S.favTips.indexOf(t.id)>=0;});
+  else if(UI.tipCat!=="all")list=list.filter(function(t){return t.cat===UI.tipCat;});
+  if(UI.tipQ.trim()){var s=UI.tipQ.trim().toLowerCase();
+    list=list.filter(function(t){return t.t.toLowerCase().indexOf(s)>=0||t.b.join(" ").toLowerCase().indexOf(s)>=0;});}
+  var h='<div class="card" style="padding:0 12px;margin-bottom:10px"><div class="row"><span style="color:var(--muted)">🔍</span>'+
+    '<input id="tipq" data-in="tipq" placeholder="ค้นหา เช่น สิว ตะกรัน นอนไม่หลับ" value="'+esc(UI.tipQ)+'" style="border:none;padding:12px 0"></div></div>';
+  h+='<div class="scroll">'+
+    '<button class="pill '+(UI.tipCat==="all"?"on":"")+'" data-a="tipCat" data-v="all">📋 ทั้งหมด</button>'+
+    '<button class="pill '+(UI.tipCat==="fav"?"on":"")+'" data-a="tipCat" data-v="fav" style="'+(UI.tipCat==="fav"?"background:var(--amber);border-color:var(--amber)":"")+'">⭐ บันทึกไว้ ('+S.favTips.length+')</button>'+
+    TIP_CATS.map(function(c){return '<button class="pill '+(UI.tipCat===c.id?"on":"")+'" data-a="tipCat" data-v="'+c.id+'" style="'+(UI.tipCat===c.id?"background:"+c.c+";border-color:"+c.c:"")+'">'+c.e+' '+c.n+'</button>';}).join("")+'</div>';
+  if(!list.length)h+='<div class="card sub" style="text-align:center">ไม่เจอทริคที่ตรงกับคำค้นนี้</div>';
+  list.forEach(function(t){
+    var c=null;TIP_CATS.forEach(function(x){if(x.id===t.cat)c=x;});
+    var open=UI.tipOpen===t.id,fav=S.favTips.indexOf(t.id)>=0;
+    h+='<div class="card" style="padding:0"><div data-a="tip" data-id="'+t.id+'" style="display:flex;gap:12px;padding:14px 16px;align-items:flex-start">'+
+      '<span style="font-size:18px">'+c.e+'</span><div class="grow"><b style="font-size:14.5px;line-height:1.35">'+esc(t.t)+'</b>'+
+      '<div class="row" style="margin-top:5px"><span class="tag'+(t.cost==="ฟรี"?" free":"")+'">'+esc(t.cost)+'</span><span style="font-size:11px;color:var(--muted)">'+c.n+'</span></div></div>'+
+      '<span style="color:var(--muted);font-size:13px;transform:rotate('+(open?"180":"0")+'deg)">▾</span></div>';
+    if(open){
+      h+='<div style="padding:0 16px 16px"><div style="border-top:1px solid var(--line);padding-top:12px">';
+      t.b.forEach(function(l){h+='<div class="tipline"><span style="color:'+c.c+'">—</span><span>'+esc(l)+'</span></div>';});
+      h+='<button data-a="fav" data-id="'+t.id+'" class="pill" style="margin-top:6px;'+(fav?"background:var(--amberSoft);color:#8A6210;border-color:#EDDCB4":"")+'">'+(fav?"★ บันทึกไว้แล้ว":"☆ บันทึกทริคนี้")+'</button></div></div>';
+    }
+    h+='</div>';
+  });
+  h+='<div class="sub" style="text-align:center;line-height:1.7;padding:0 10px 10px">ทริคทั้งหมดเป็นข้อมูลทั่วไปสำหรับคนสุขภาพปกติ ถ้ามีโรคประจำตัว ผิวแพ้ง่าย หรือกำลังตั้งครรภ์ ควรปรึกษาแพทย์หรือเภสัชกรก่อนเริ่มอะไรใหม่</div>';
+  return h;
+}
+
+/* ══════════ SHEETS ══════════ */
+function vSheet(){
+  if(!UI.sheet)return "";
+  var body="",title="";
+  if(UI.sheet==="add"){
+    title=UI.edit?"แก้ไขรายการ":"บันทึกรายการ";
+    var cats=UI.atype==="in"?CATS_IN:CATS_OUT;
+    body='<div class="row" style="margin-bottom:16px">'+
+      ['out|รายจ่าย|var(--red)','in|รายรับ|var(--green)'].map(function(x){var p=x.split("|");var on=UI.atype===p[0];
+        return '<button data-a="atype" data-v="'+p[0]+'" style="flex:1;padding:11px;border-radius:12px;font-size:14px;background:'+(on?p[2]:"#fff")+';color:'+(on?"#fff":"var(--ink70)")+';border:1px solid '+(on?p[2]:"var(--line)")+'">'+p[1]+'</button>';}).join("")+'</div>'+
+      '<div style="text-align:center;margin-bottom:14px"><div class="sub">จำนวนเงิน (บาท)</div>'+
+      '<div class="num" style="font-size:40px;font-weight:700;color:'+(UI.amt?(UI.atype==="in"?"var(--green)":"var(--ink)"):"#C6D0C8")+'">'+(UI.amt?(+UI.amt).toLocaleString("th-TH",{maximumFractionDigits:2})+(UI.amt.slice(-1)==="."?".":""):"0")+'</div></div>'+
+      '<div class="cats">'+cats.map(function(c){return '<button data-a="acat" data-v="'+c.id+'" class="'+(UI.acat===c.id?"on":"")+'"><b>'+c.e+'</b>'+esc(c.n)+'</button>';}).join("")+'</div>'+
+      '<div class="lbl" style="margin-top:16px">รายละเอียด (ไม่ใส่ก็ได้)</div><input id="anote" value="'+esc(UI.anote)+'" placeholder="เช่น ข้าวเที่ยงกับทีม">'+
+      '<div class="row" style="margin-top:12px"><div style="flex:1"><div class="lbl">วันที่</div><input id="adate" type="date" value="'+UI.adate+'"></div>'+
+      '<div style="flex:1"><div class="lbl">จ่ายด้วย</div><select id="awallet">'+WALLETS.map(function(w){return '<option'+(UI.awallet===w?" selected":"")+'>'+w+'</option>';}).join("")+'</select></div></div>'+
+      '<div class="keys" style="margin:16px 0 14px">'+["1","2","3","4","5","6","7","8","9",".","0","⌫"].map(function(k){
+        return '<button data-a="key" data-v="'+k+'">'+k+'</button>';}).join("")+'</div>'+
+      '<button class="btn" data-a="saveTxn"'+(+UI.amt?"":" disabled")+'>'+(UI.edit?"บันทึกการแก้ไข":"บันทึกรายการ")+'</button>';
+  }
+  if(UI.sheet==="data"){
+    title="ข้อมูลของฉัน";
+    var dump=JSON.stringify(S);
+    body='<div class="card"><div class="h">สำรองข้อมูล</div><div class="sub" style="margin:-6px 0 10px">คัดลอกเก็บไว้ใน Notes หรือส่งเข้า LINE ตัวเอง เผื่อเปลี่ยนเครื่อง</div>'+
+      '<textarea id="dump" readonly rows="4" style="font-size:11px;font-family:monospace">'+esc(dump)+'</textarea>'+
+      '<button class="btn" data-a="copy" style="margin-top:8px">คัดลอกข้อมูลทั้งหมด</button></div>'+
+      '<div class="card"><div class="h">กู้คืนข้อมูล</div><textarea id="rest" rows="3" placeholder="วางข้อมูลสำรองที่นี่" style="font-size:11px;font-family:monospace"></textarea>'+
+      '<button class="btn ghost" data-a="restore" style="margin-top:8px">กู้คืนทับข้อมูลเดิม</button></div>'+
+      '<div class="card"><div class="h">ล้างรายการเงิน</div><div class="sub" style="margin:-6px 0 10px">ลบรายรับรายจ่ายทั้งหมด แต่เก็บงบ เป้าหมาย วินัย และรูทีนไว้</div>'+
+      (UI.armed?'<div class="row"><button class="btn ghost" data-a="disarm">ยกเลิก</button><button class="btn red" data-a="wipe">ยืนยัน ลบเลย</button></div>'
+        :'<button class="btn ghost" data-a="arm">ลบรายการเงินทั้งหมด</button>')+'</div>';
+  }
+  return '<div id="sheet" data-a="closeBg"><div class="panel"><div class="top"><span>'+title+'</span><button class="x" data-a="close">✕</button></div><div class="body">'+body+'</div></div></div>';
+}
+
+/* ══════════ RENDER ══════════ */
+function render(){
+  var af=document.activeElement,afId=af&&af.id,pos=null;
+  try{if(af&&af.selectionStart!=null)pos=af.selectionStart;}catch(e){}
+  var h='<div style="display:flex;justify-content:space-between;align-items:flex-end;padding:22px 0 10px">'+
+    '<div><div style="font-size:11px;letter-spacing:.14em;color:var(--muted)">เงินของฉัน · วินัยของฉัน</div>'+
+    '<div style="font-size:24px;font-weight:700;margin-top:2px">'+MONF[CUR.m]+' <span style="color:var(--muted);font-weight:500">'+(CUR.y+543)+'</span></div></div>'+
+    '<div class="row" style="gap:6px"><button data-a="mon" data-v="-1" class="x">‹</button><button data-a="mon" data-v="1" class="x">›</button></div></div>';
+  h+= UI.tab==="home"?vHome():UI.tab==="money"?vMoney():UI.tab==="plan"?vPlan():UI.tab==="care"?vCare():vTips();
+  document.getElementById("wrap").innerHTML=h;
+  var old=document.getElementById("sheet");if(old)old.remove();
+  if(UI.sheet)document.body.insertAdjacentHTML("beforeend",vSheet());
+  var nav=[["home","🏠","หน้าหลัก"],["money","💰","เงิน"],["plan","📅","วางแผน"],["care","✨","ดูแลตัว"],["tips","💡","คลังทริค"]];
+  document.querySelector("#nav .in").innerHTML=nav.map(function(n){
+    return '<button data-a="go" data-t="'+n[0]+'" class="'+(UI.tab===n[0]?"on":"")+'"><span class="ic">'+n[1]+'</span>'+n[2]+'</button>';}).join("");
+  document.getElementById("fab").style.display=UI.sheet?"none":"block";
+  if(afId){var el=document.getElementById(afId);if(el){el.focus();try{if(pos!=null)el.setSelectionRange(pos,pos);}catch(e){}}}
+}
+
+/* ══════════ ACTIONS ══════════ */
+function val(id){var e=document.getElementById(id);return e?e.value:"";}
+
+document.addEventListener("click",function(ev){
+  var el=ev.target.closest("[data-a]");if(!el)return;
+  var a=el.dataset.a,v=el.dataset.v,id=el.dataset.id;
+  if(a==="go"){UI.tab=el.dataset.t;window.scrollTo(0,0);}
+  else if(a==="sub"){UI[el.dataset.k]=v;}
+  else if(a==="mon"){var m=CUR.m+ +v;if(m<0){m=11;CUR.y--;}if(m>11){m=0;CUR.y++;}CUR.m=m;}
+  else if(a==="filter"){UI.filter=v;}
+  else if(a==="bsec"){UI.bsec=v;}
+  else if(a==="pri"){UI.pri=v;}
+  else if(a==="cfreq"){UI.cfreq=v;}
+  else if(a==="tipCat"){UI.tipCat=v;UI.tipOpen="";}
+  else if(a==="tip"){UI.tipOpen=UI.tipOpen===id?"":id;}
+  else if(a==="fav"){var i=S.favTips.indexOf(id);i<0?S.favTips.push(id):S.favTips.splice(i,1);save();}
+  else if(a==="habit"){var d=el.dataset.d||TODAY,L=S.habitLog[d]||[],j=L.indexOf(id);
+    j<0?L.push(id):L.splice(j,1);if(L.length)S.habitLog[d]=L;else delete S.habitLog[d];save();}
+  else if(a==="water"){var cd=careDay(),n=+el.dataset.i;setCare({water:(cd.water===n+1)?n:n+1});}
+  else if(a==="sleep"){var cd2=careDay();setCare({sleep:cd2.sleep===+v?0:+v});}
+  else if(a==="step"){var sl=el.dataset.slot,cd3=careDay(),ar=(cd3[sl]||[]).slice(),k=ar.indexOf(id);
+    k<0?ar.push(id):ar.splice(k,1);var o={};o[sl]=ar;setCare(o);}
+  else if(a==="addStep"){var sl2=el.dataset.slot,nm=val("st_"+sl2).trim();if(!nm)return;
+    S.care[sl2].push({id:uid(),n:nm});save();}
+  else if(a==="delStep"){var sl3=el.dataset.slot;S.care[sl3]=S.care[sl3].filter(function(x){return x.id!==id;});save();}
+  else if(a==="chore"){var f=el.dataset.f,kk=f==="day"?TODAY:f==="week"?wkKey(TODAY):TODAY.slice(0,7);
+    var lg=(S.choreLog[kk]||[]).slice(),z=lg.indexOf(id);z<0?lg.push(id):lg.splice(z,1);
+    if(lg.length)S.choreLog[kk]=lg;else delete S.choreLog[kk];save();}
+  else if(a==="addChore"){var cn=val("cn").trim();if(!cn)return;S.chores.push({id:uid(),n:cn,f:UI.cfreq||"day"});save();toast("เพิ่มแล้ว");}
+  else if(a==="delChore"){S.chores=S.chores.filter(function(x){return x.id!==id;});save();}
+  else if(a==="task"){S.tasks.forEach(function(t){if(t.id===id)t.done=!t.done;});save();}
+  else if(a==="delTask"){S.tasks=S.tasks.filter(function(t){return t.id!==id;});save();}
+  else if(a==="addTask"){var tt=val("tt").trim();if(!tt)return;
+    S.tasks.unshift({id:uid(),title:tt,pri:UI.pri||"mid",due:val("td"),done:false});save();toast("เพิ่มแล้ว");}
+  else if(a==="addHabit"){var hn=val("hn").trim();if(!hn)return;S.habits.push({id:uid(),n:hn,e:"✨"});save();}
+  else if(a==="delHabit"){S.habits=S.habits.filter(function(x){return x.id!==id;});save();}
+  else if(a==="mood"){var j2=S.journal[TODAY]||{mood:0,win:"",note:""};j2.mood=+v;S.journal[TODAY]=j2;save();}
+  else if(a==="addGoal"){var gn=val("gn").trim(),gt=+val("gt");if(!gn||!gt)return;
+    S.goals.push({id:uid(),n:gn,target:gt,saved:0,due:val("gd")});save();toast("ตั้งเป้าหมายแล้ว");}
+  else if(a==="delGoal"){S.goals=S.goals.filter(function(g){return g.id!==id;});save();}
+  else if(a==="goalAdd"){S.goals.forEach(function(g){if(g.id===id)g.saved=Math.max(0,g.saved+ +v);});save();}
+  else if(a==="goalCustom"){var gv=+val("gv_"+id);if(!gv)return;
+    S.goals.forEach(function(g){if(g.id===id)g.saved=Math.max(0,g.saved+gv);});save();}
+  else if(a==="addBill"){var bn=val("bn").trim(),ba=+val("ba");if(!bn||!ba)return;
+    S.bills.push({id:uid(),n:bn,amount:ba,day:+val("bd")||1,cat:val("bc"),paid:[]});save();toast("เพิ่มบิลแล้ว");}
+  else if(a==="delBill"){S.bills=S.bills.filter(function(b){return b.id!==id;});save();}
+  else if(a==="bill"){var p=mPre();S.bills.forEach(function(b){if(b.id!==id)return;
+      b.paid=b.paid||[];var q=b.paid.indexOf(p);
+      if(q>=0)b.paid.splice(q,1);
+      else{b.paid.push(p);S.txns.unshift({id:uid(),type:"out",amount:b.amount,cat:b.cat,note:b.n,date:p+"-"+p2(Math.min(b.day||1,28)),wallet:"ธนาคาร"});toast("บันทึกเป็นรายจ่ายแล้ว");}});save();}
+  else if(a==="addBody"){var bw=+val("bw"),bwa=+val("bwa");if(!bw&&!bwa)return;
+    var old=null;S.body.forEach(function(r){if(r.date===TODAY)old=r;});
+    S.body=S.body.filter(function(r){return r.date!==TODAY;});
+    S.body.push({date:TODAY,weight:bw||(old?old.weight:0),waist:bwa||(old?old.waist:0)});save();toast("บันทึกแล้ว");}
+  else if(a==="delTxn"){S.txns=S.txns.filter(function(t){return t.id!==id;});save();toast("ลบแล้ว");}
+  else if(a==="edit"){var t2=null;S.txns.forEach(function(t){if(t.id===id)t2=t;});if(!t2)return;
+    UI.edit=t2.id;UI.atype=t2.type;UI.amt=String(t2.amount);UI.acat=t2.cat;UI.anote=t2.note||"";UI.adate=t2.date;UI.awallet=t2.wallet||"เงินสด";UI.sheet="add";}
+  else if(a==="sheet"){UI.sheet=v;UI.armed=false;}
+  else if(a==="close"||(a==="closeBg"&&ev.target.id==="sheet")){saveSheetInputs();UI.sheet="";UI.edit=null;}
+  else if(a==="atype"){saveSheetInputs();UI.atype=v;var cs=v==="in"?CATS_IN:CATS_OUT,ok=false;
+    cs.forEach(function(c){if(c.id===UI.acat)ok=true;});if(!ok)UI.acat=cs[0].id;}
+  else if(a==="acat"){saveSheetInputs();UI.acat=v;}
+  else if(a==="key"){saveSheetInputs();
+    if(v==="⌫")UI.amt=UI.amt.slice(0,-1);
+    else if(v==="."&&UI.amt.indexOf(".")>=0){}
+    else if(UI.amt.replace(".","").length>8){}
+    else UI.amt=(UI.amt==="0"&&v!==".")?v:UI.amt+v;}
+  else if(a==="saveTxn"){saveSheetInputs();var amt=+UI.amt;if(!amt)return;
+    var rec={id:UI.edit||uid(),type:UI.atype,amount:amt,cat:UI.acat,note:UI.anote.trim(),date:UI.adate,wallet:UI.awallet};
+    if(UI.edit){S.txns=S.txns.map(function(t){return t.id===UI.edit?rec:t;});}else{S.txns.unshift(rec);}
+    save();toast(UI.edit?"แก้ไขแล้ว":"บันทึกแล้ว");UI.sheet="";UI.edit=null;UI.amt="";UI.anote="";}
+  else if(a==="copy"){var d=document.getElementById("dump");d.select();d.setSelectionRange(0,999999);
+    if(navigator.clipboard)navigator.clipboard.writeText(d.value).then(function(){toast("คัดลอกแล้ว");},function(){toast("กดค้างที่กล่องเพื่อคัดลอก");});
+    else toast("กดค้างที่กล่องเพื่อคัดลอก");return;}
+  else if(a==="restore"){try{var o=JSON.parse(val("rest"));S=Object.assign({},DEF,o);S.care=Object.assign({},DEF.care,o.care||{});
+    localStorage.setItem(KEY,JSON.stringify(S));toast("กู้คืนเรียบร้อย");UI.sheet="";}catch(e){toast("ข้อมูลไม่ถูกต้อง");}}
+  else if(a==="arm"){UI.armed=true;}
+  else if(a==="disarm"){UI.armed=false;}
+  else if(a==="wipe"){S.txns=[];save();UI.armed=false;UI.sheet="";toast("ล้างแล้ว");}
+  render();
+});
+
+function saveSheetInputs(){
+  var n=document.getElementById("anote");if(n)UI.anote=n.value;
+  var d=document.getElementById("adate");if(d)UI.adate=d.value;
+  var w=document.getElementById("awallet");if(w)UI.awallet=w.value;
+}
+
+document.addEventListener("input",function(ev){
+  var el=ev.target,k=el.dataset.in;if(!k)return;
+  if(k==="q"){UI.q=el.value;render();}
+  else if(k==="tipq"){UI.tipQ=el.value;render();}
+  else if(k==="budget"){S.budgets[el.dataset.id]=+el.value||0;save();}
+  else if(k==="wtarget"){S.care.waterTarget=Math.max(1,Math.min(20,+el.value||8));save();}
+  else if(k==="height"){S.care.height=+el.value||0;save();}
+  else if(k==="jwin"||k==="jnote"){var j=S.journal[TODAY]||{mood:0,win:"",note:""};
+    j[k==="jwin"?"win":"note"]=el.value;S.journal[TODAY]=j;save();}
+});
+
+document.getElementById("fab").addEventListener("click",function(){
+  UI.edit=null;UI.atype="out";UI.amt="";UI.acat="food";UI.anote="";UI.adate=ds();UI.awallet="เงินสด";UI.sheet="add";render();
+});
+
+/* refresh date if app left open past midnight */
+setInterval(function(){var t=ds();if(t!==TODAY){TODAY=t;render();}},60000);
+
+load();render();
+</script>
+</body>
+</html>
